@@ -1,0 +1,48 @@
+#!/bin/bash
+# Call the extracted Omarchy shell's IPC without typing `quickshell ipc -p ...`.
+# Wraps bin/omarchy-shell, which keeps argument boundaries and reports errors.
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd -P)
+export OMARCHY_PATH=$root
+
+usage() {
+  cat <<USAGE
+Usage: ${0##*/} <command>
+       ${0##*/} call <target> <method> [args...]
+
+Commands:
+  apps        open the application grid (omarchy.dock apps)
+  menu        open the menu
+  clipboard   open clipboard history
+  ping        check that the shell answers
+  call        any other IPC target and method, e.g. call shell listPlugins
+
+The shell on \$WAYLAND_DISPLAY is used (the newest Wayland socket if unset).
+Set WAYLAND_DISPLAY=wayland-N to reach another compositor, such as a nested one.
+USAGE
+}
+
+(( $# )) || { usage >&2; exit 2; }
+cmd=$1
+shift
+if [[ $cmd != call ]] && (( $# )); then
+  printf '%s takes no arguments\n' "$cmd" >&2
+  exit 2
+fi
+case $cmd in
+  apps) set -- omarchy.dock apps ;;
+  menu) set -- shell summon omarchy.menu '{}' ;;
+  clipboard) set -- shell summon omarchy.clipboard '{}' ;;
+  ping) set -- shell ping ;;
+  call) (( $# >= 2 )) || { usage >&2; exit 2; } ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+# omarchy-shell would fall back to the newest socket, possibly another compositor's shell.
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+  socket=$WAYLAND_DISPLAY
+  [[ $socket == /* ]] || socket=${XDG_RUNTIME_DIR:-/run/user/$UID}/$socket
+  [[ -S $socket ]] || { printf 'No Wayland display at %s\n' "$socket" >&2; exit 1; }
+fi
+exec "$root/bin/omarchy-shell" "$@"

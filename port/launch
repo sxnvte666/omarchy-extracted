@@ -1,0 +1,31 @@
+#!/bin/bash
+set -e
+OMARCHY_PATH=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+export OMARCHY_PATH
+if (( $# == 1 )) && [[ $1 == "--standalone" ]]; then
+  export OMARCHY_PORT_CONFIG="${OMARCHY_PORT_CONFIG:-$OMARCHY_PATH/port/session.json}"
+  # Gentoo port: a fresh clone starts from Omarchy's defaults (port/session.default.json, minus the
+  # plugins the port does not run and the screensaver); the user's own config is not in Git.
+  [[ -e $OMARCHY_PORT_CONFIG ]] || cp "$OMARCHY_PATH/port/session.default.json" "$OMARCHY_PORT_CONFIG"
+elif (( $# > 0 )); then
+  printf 'Usage: %s [--standalone]\n' "$0" >&2
+  exit 2
+else
+  unset OMARCHY_PORT_CONFIG
+fi
+export PATH="$OMARCHY_PATH/port/bin:$PATH"
+# Gentoo port: Omarchy's default theme until the user picks one (port/theme is not in Git).
+[[ -e $OMARCHY_PATH/port/theme || -L $OMARCHY_PATH/port/theme ]] || ln -s ../themes/tokyo-night "$OMARCHY_PATH/port/theme"
+# Speed test client (github.com/omacom/omarchy-speedtest): upstream's package puts it in /usr/lib/omarchy.
+[[ -x /usr/lib/omarchy/speedtest ]] || export OMARCHY_SPEEDTEST_BINARY="${OMARCHY_SPEEDTEST_BINARY:-$HOME/.local/lib/omarchy/speedtest}"
+export QS_DISABLE_FILE_WATCHER=1
+if command -v inotifywait >/dev/null 2>&1; then
+  export OMARCHY_WATCH_PLUGINS=1
+fi
+if [[ -n ${OMARCHY_PORT_CONFIG:-} ]]; then
+  # Lock before suspend. Upstream runs this as a systemd user unit with Restart=always;
+  # here it dies with the shell (pdeathsig, as exec keeps this pid) and takes its own
+  # session's processes, including the inhibitor, with it.
+  setpriv --pdeathsig TERM setsid bash -c 'trap "trap - TERM; kill 0" TERM; while :; do omarchy-system-sleep-monitor & wait $!; sleep 2 & wait $!; done' &
+fi
+exec quickshell -n -p "$OMARCHY_PATH/shell"

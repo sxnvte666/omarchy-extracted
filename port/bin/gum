@@ -1,0 +1,61 @@
+#!/bin/bash
+# Gentoo port: gum is not packaged here. This covers only the forms the
+# omarchy-plugin-* scripts and omarchy-setup-git use (confirm, choose, input); a real gum wins.
+# shortcut: no styling or fuzzy filtering; install gum for the full UI.
+self=$(readlink -f -- "${BASH_SOURCE[0]}")
+while IFS= read -r candidate; do
+  [[ $(readlink -f -- "$candidate") == "$self" ]] || exec "$candidate" "$@"
+done < <(type -ap gum)
+
+cmd=${1:-}; shift || true
+header="" prompt="" selected="" yes="Yes" no="No" value="" placeholder="" password=0
+while (( $# )); do
+  case $1 in
+    --header=*) header=${1#*=} ;;
+    --prompt=*) prompt=${1#*=} ;;
+    --selected=*) selected=${1#*=} ;;
+    --affirmative=*) yes=${1#*=} ;;
+    --negative=*) no=${1#*=} ;;
+    --value=*) value=${1#*=} ;;
+    --placeholder=*) placeholder=${1#*=} ;;
+    --password) password=1 ;;
+    --header|--prompt|--selected|--affirmative|--negative|--value|--placeholder)
+      set -- "$1=${2:-}" "${@:3}"
+      continue ;;
+    -*) ;;
+    *) prompt=$1 ;;
+  esac
+  shift
+done
+
+case $cmd in
+  confirm)
+    read -r -p "$prompt [$yes/$no] " answer </dev/tty || exit 1
+    [[ ${answer,,} == y* || ${answer,,} == "${yes,,}" ]]
+    ;;
+  input)
+    # Enter keeps --value; --placeholder is only shown as a hint.
+    hint=${value:-$placeholder}
+    if (( password )); then
+      read -r -s -p "$prompt${hint:+($hint) }" answer </dev/tty || exit 1
+      echo >/dev/tty
+    else
+      read -r -p "$prompt${hint:+($hint) }" answer </dev/tty || exit 1
+    fi
+    printf '%s\n' "${answer:-$value}"
+    ;;
+  choose)
+    mapfile -t options
+    (( ${#options[@]} )) || exit 1
+    [[ -z $header ]] || printf '%s\n' "$header" >/dev/tty
+    for i in "${!options[@]}"; do
+      mark=" "; [[ ${options[i]} == "$selected" ]] && mark="*"
+      printf '%s %d) %s\n' "$mark" $((i + 1)) "${options[i]}" >/dev/tty
+    done
+    read -r -p "Choose [1-${#options[@]}]: " n </dev/tty || exit 1
+    [[ -z $n && -n $selected ]] && { printf '%s\n' "$selected"; exit 0; }
+    [[ $n =~ ^[0-9]+$ ]] && (( n >= 1 && n <= ${#options[@]} )) || exit 1
+    printf '%s\n' "${options[n-1]}"
+    ;;
+  *) echo "gum (port stand-in): unsupported command '$cmd'" >&2; exit 2 ;;
+esac

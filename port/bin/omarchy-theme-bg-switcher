@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# omarchy:summary=Open the Omarchy background switcher
+# omarchy:group=theme
+# omarchy:name=bg-switcher
+# omarchy:aliases=omarchy background
+
+print_rows=false
+if [[ ${1:-} == "--print-rows" ]]; then
+  print_rows=true
+  shift
+fi
+
+# Gentoo port: the theme and background are port/theme and port/background, and the
+# user's Pictures/Wallpapers folder is offered for every theme.
+theme_name=$(basename "$(readlink -f "$OMARCHY_PATH/port/theme")")
+current_background=$(readlink -f "$OMARCHY_PATH/port/background" 2>/dev/null)
+wallpapers="${XDG_PICTURES_DIR:-$HOME/Pictures}/Wallpapers"
+# Omarchy's stills for every theme, made displayable by port/backgrounds-convert; picking one
+# also switches to its theme (port/bin/omarchy-theme-bg-set). User's choice.
+shopt -s nullglob
+omarchy_stills=("${XDG_CACHE_HOME:-$HOME/.cache}"/omarchy/backgrounds/*/)
+shopt -u nullglob
+
+if [[ $print_rows == "true" ]]; then
+  exec omarchy-menu-images \
+    --lazy-thumbnails \
+    --print-rows \
+    --selected "$current_background" \
+    "${omarchy_stills[@]%/}" \
+    "$HOME/.config/omarchy/backgrounds/$theme_name" \
+    "$wallpapers"
+else
+  omarchy-menu-images \
+    --selected "$current_background" \
+    "${omarchy_stills[@]%/}" \
+    "$HOME/.config/omarchy/backgrounds/$theme_name" \
+    "$wallpapers"
+  status=$?
+
+  if (( status == 3 )); then
+    omarchy-notification-send "$(omarchy-i18n theme.noBackground)" -t 2000
+  fi
+
+  exit "$status"
+fi

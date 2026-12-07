@@ -1,0 +1,8 @@
+#!/bin/bash
+# Gentoo port: every enable (menu, plugin add/clone) goes through port/omarchy's refusal list.
+# A refusal from the menu has no terminal, so it is also shown as a notification.
+out=$("$OMARCHY_PATH/port/omarchy" plugin enable "$@" 2>&1)
+status=$?
+[[ -n $out ]] && printf '%s\n' "$out" >&2
+(( status == 0 )) || [[ -t 2 ]] || omarchy-notification-send "Plugin not enabled" "$out"
+exit $status

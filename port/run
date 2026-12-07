@@ -1,0 +1,11 @@
+#!/bin/bash
+# Run one port/bin helper with the port's environment, e.g. from Hyprland bindings:
+#   port/run omarchy-capture-screenrecording --stop-recording
+root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd -P)
+cmd=${1:-}
+if [[ -z $cmd || $cmd == */* || ! -x $root/port/bin/$cmd ]]; then
+  echo "Usage: ${0##*/} <port/bin command> [args...]" >&2
+  exit 2
+fi
+export OMARCHY_PATH=$root PATH=$root/port/bin:$PATH
+exec "$root/port/bin/$cmd" "${@:2}"

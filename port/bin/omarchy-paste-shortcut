@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+
+class=$(hyprctl -j activewindow | jq -r '(.class // "") | ascii_downcase')
+case "$class" in
+  kitty|alacritty|org.wezfurlong.wezterm|com.mitchellh.ghostty|org.gnome.terminal|konsole|foot)
+    mods="CTRL SHIFT"
+    ;;
+  *)
+    mods="CTRL"
+    ;;
+esac
+
+hyprctl dispatch "hl.dsp.send_key_state({ mods = \"$mods\", key = \"V\", state = \"down\" })" >/dev/null
+sleep 0.05
+hyprctl dispatch "hl.dsp.send_key_state({ mods = \"$mods\", key = \"V\", state = \"up\" })" >/dev/null

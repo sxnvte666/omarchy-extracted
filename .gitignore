@@ -1,0 +1,24 @@
+# Private runtime state: notifications, clipboard history, stay-awake (also in port/.gitignore)
+port/state/
+
+# Per-user wallpaper selection: a link to an image outside the repo (set it with port/wallpaper-set)
+port/background
+port/.background.*
+
+# Backups the port leaves next to edited config files
+*.bak-omarchy-*
+
+# Local agent settings
+.claude/settings.local.json
+
+# Personal menu entries merged over port/menu.jsonc
+port/menu-user.jsonc
+
+# Private, machine-specific notes for Claude Code (local paths, live-desktop details).
+# Claude Code reads CLAUDE.local.md next to CLAUDE.md; keep personal details there.
+CLAUDE.local.md
+
+# The user's own shell config and theme choice; a fresh clone starts from
+# port/session.default.json (Omarchy's defaults) and Tokyo Night (port/launch creates both)
+port/session.json
+port/theme

@@ -1,0 +1,59 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ ${OMARCHY_NESTED_BUS:-} != "1" ]]; then
+  exec dbus-run-session -- env OMARCHY_NESTED_BUS=1 "$0" "$@"
+fi
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+tmp=$(mktemp -d)
+parent_wayland=$WAYLAND_DISPLAY
+unset HYPRLAND_INSTANCE_SIGNATURE DISPLAY
+export AQ_BACKENDS=wayland OMARCHY_PATH=$root OMARCHY_NESTED=1
+cat >"$tmp/hyprland.lua" <<'LUA'
+hl.monitor({ output = "", mode = "1280x720@60", position = "0x0", scale = 1 })
+-- As upstream (default/hypr/looknfeel.lua): a restarted shell may re-acquire a lock whose client died.
+hl.config({ misc = { allow_session_lock_restore = true } })
+hl.bind("CTRL + ALT + RETURN", hl.dsp.exec_cmd("kitty"), { description = "Terminal" })
+hl.bind("CTRL + ALT + M", hl.dsp.exec_cmd([[quickshell ipc -p "$OMARCHY_PATH/shell" call shell summon omarchy.menu '{}']]), { description = "Omarchy menu" })
+hl.bind("CTRL + ALT + SPACE", hl.dsp.exec_cmd('quickshell ipc -p "$OMARCHY_PATH/shell" call omarchy.dock apps'), { description = "Apps" })
+hl.bind("CTRL + ALT + V", hl.dsp.exec_cmd([[quickshell ipc -p "$OMARCHY_PATH/shell" call shell summon omarchy.clipboard '{}']]), { description = "Clipboard" })
+hl.bind("CTRL + ALT + SHIFT + Q", hl.dsp.exit(), { description = "Exit nested session" })
+LUA
+WAYLAND_DISPLAY=$parent_wayland Hyprland -c "$tmp/hyprland.lua" >"$tmp/hyprland.log" 2>&1 &
+compositor=$!
+shell_pid=""
+cleanup() {
+  [[ -z $shell_pid ]] || kill -TERM "$shell_pid" 2>/dev/null || true
+  kill -TERM "$compositor" 2>/dev/null || true
+  [[ -z $shell_pid ]] || wait "$shell_pid" 2>/dev/null || true
+  wait "$compositor" 2>/dev/null || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+instance=""
+socket=""
+for (( i=0; i<30; i++ )); do
+  data=$(hyprctl instances -j 2>/dev/null || true)
+  instance=$(jq -r --argjson pid "$compositor" '.[] | select(.pid == $pid) | .instance' <<<"${data:-[]}")
+  socket=$(jq -r --argjson pid "$compositor" '.[] | select(.pid == $pid) | .wl_socket' <<<"${data:-[]}")
+  [[ -z $instance || -z $socket ]] || break
+  sleep 0.3
+done
+[[ -n $instance && -n $socket ]] || { cat "$tmp/hyprland.log" >&2; exit 1; }
+export HYPRLAND_INSTANCE_SIGNATURE=$instance WAYLAND_DISPLAY=$socket
+dbus-update-activation-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE
+"$root/port/launch" --standalone &
+shell_pid=$!
+printf 'Nested Omarchy is starting. Ctrl+Alt+Shift+Q closes it.\n'
+if wait -n "$compositor" "$shell_pid"; then
+  exit 0
+else
+  status=$?
+  sleep 0.5
+  if kill -0 "$compositor" 2>/dev/null; then
+    exit "$status"
+  else
+    exit 0
+  fi
+fi

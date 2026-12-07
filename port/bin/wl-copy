@@ -1,0 +1,20 @@
+#!/bin/bash
+# Gentoo port: wl-clipboard 2.2.1 has no --sensitive (a copy kept out of clipboard
+# history). Drop the flag and leave a marker the clipboard capture honours for 2 s;
+# a newer wl-copy on PATH takes over unchanged.
+self=$(readlink -f -- "${BASH_SOURCE[0]}")
+real=""
+while IFS= read -r candidate; do
+  [[ $(readlink -f -- "$candidate") == "$self" ]] || { real=$candidate; break; }
+done < <(type -ap wl-copy)
+[[ -n $real ]] || { echo "wl-copy: not installed" >&2; exit 127; }
+"$real" --help 2>&1 | grep -q -- --sensitive && exec "$real" "$@"
+args=()
+for arg in "$@"; do
+  if [[ $arg == --sensitive ]]; then
+    touch "${XDG_RUNTIME_DIR:-/tmp}/omarchy-clipboard-sensitive"
+  else
+    args+=("$arg")
+  fi
+done
+exec "$real" "${args[@]}"

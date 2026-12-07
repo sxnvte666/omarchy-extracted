@@ -1,0 +1,92 @@
+#!/bin/bash
+# Gentoo port: there is no systemd. This stand-in covers only the `systemctl --user` calls that
+# Omarchy's camera scripts make (omarchy-camera-tuning, omarchy-camera-guard): the relay and guard
+# units become OpenRC user services (port/openrc, installed to ~/.config/rc/init.d), and WirePlumber
+# is its OpenRC user service or, as Gentoo starts it by default, gentoo-pipewire-launcher.
+# Anything else exits 1, as a missing systemctl would.
+set -u
+port_bin=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+templates=$port_bin/../openrc
+initd=${XDG_CONFIG_HOME:-$HOME/.config}/rc/init.d
+
+unsupported() { echo "systemctl (Gentoo port): unsupported: $*" >&2; exit 1; }
+[[ ${1:-} == --user ]] || unsupported "$@"
+shift
+quiet=0 args=()
+for arg in "$@"; do
+  case $arg in --quiet | -q) quiet=1 ;; --now) now=1 ;; *) args+=("$arg") ;; esac
+done
+now=${now:-0}
+set -- "${args[@]}"
+verb=${1:-}
+shift || true
+
+service() {
+  case ${1%.service} in
+    omarchy-camera-relay | omarchy-camera-guard | wireplumber) printf '%s\n' "${1%.service}" ;;
+    *) unsupported "$verb $1" ;;
+  esac
+}
+started() { rc-service --user "$1" status >/dev/null 2>&1; }
+# WirePlumber outside OpenRC: running under gentoo-pipewire-launcher.
+wireplumber_running() { started wireplumber || pgrep -u "$UID" -x wireplumber >/dev/null; }
+answer() { ((quiet)) || printf '%s\n' "$1"; [[ $2 == 0 ]]; }
+
+case $verb in
+  daemon-reload | reset-failed) exit 0 ;;
+  is-active)
+    s=$(service "$1") || exit 1
+    if [[ $s == wireplumber ]]; then wireplumber_running; else started "$s"; fi
+    status=$?
+    ((status == 0)) && answer active 0 || answer inactive 1
+    ;;
+  is-enabled)
+    s=$(service "$1") || exit 1
+    rc-update --user show default 2>/dev/null | awk '{ print $1 }' | grep -qx "$s"
+    status=$?
+    ((status == 0)) && answer enabled 0 || answer disabled 1
+    ;;
+  enable)
+    for unit; do
+      s=$(service "$unit") || exit 1
+      [[ $s != wireplumber ]] || unsupported "enable $unit"
+      mkdir -p "$initd"
+      sed "s|@PORT_BIN@|$port_bin|g" "$templates/$s" >"$initd/$s" && chmod 755 "$initd/$s" || exit 1
+      rc-update --user add "$s" default >/dev/null || exit 1
+    done
+    ;;
+  disable)
+    for unit; do
+      s=$(service "$unit") || exit 1
+      [[ $s != wireplumber ]] || unsupported "disable $unit"
+      ((now)) && rc-service --user "$s" stop >/dev/null 2>&1
+      rc-update --user del "$s" default >/dev/null 2>&1
+      rm -f "$initd/$s"
+    done
+    exit 0
+    ;;
+  restart | try-restart)
+    for unit; do
+      s=$(service "$unit") || exit 1
+      if [[ $s == wireplumber ]] && ! started wireplumber; then
+        # Gentoo's default: WirePlumber runs under gentoo-pipewire-launcher, restarted together.
+        [[ $verb == try-restart ]] && ! wireplumber_running && continue
+        command -v gentoo-pipewire-launcher >/dev/null || exit 1
+        setsid -f gentoo-pipewire-launcher restart >/dev/null 2>&1 || exit 1
+        continue
+      fi
+      [[ $verb == try-restart ]] && ! started "$s" && continue
+      rc-service --user "$s" restart >/dev/null || exit 1
+    done
+    ;;
+  show)
+    # Only `show -p MainPID --value <unit>`: the child of the unit's supervise-daemon.
+    [[ ${1:-} == -p && ${2:-} == MainPID && ${3:-} == --value && -n ${4:-} ]] || unsupported show "$@"
+    s=$(service "$4") || exit 1
+    supervisor=$(pgrep -u "$UID" -f "supervise-daemon $s( |$)" | head -n 1)
+    pid=""
+    [[ -n $supervisor ]] && pid=$(pgrep -P "$supervisor" | head -n 1)
+    printf '%s\n' "${pid:-0}"
+    ;;
+  *) unsupported "$verb" "$@" ;;
+esac

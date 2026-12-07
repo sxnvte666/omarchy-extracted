@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "idle": {
+    "screensaver": 0,
+    "lock": 0
+  },
+  "bar": {
+    "position": "top",
+    "background": "opaque",
+    "layout": {
+      "left": [
+        {
+          "id": "omarchy.workspaces"
+        }
+      ],
+      "center": [
+        {
+          "id": "omarchy.clock",
+          "format": "dddd HH:mm"
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.tray"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.network"
+        }
+      ]
+    }
+  },
+  "disabledPlugins": [
+    "omarchy.active-window",
+    "omarchy.agents",
+    "omarchy.background",
+    "omarchy.battery",
+    "omarchy.bluetooth",
+    "omarchy.camera",
+    "omarchy.clipboard",
+    "omarchy.dev-gallery",
+    "omarchy.disk-speedtest",
+    "omarchy.dock",
+    "omarchy.dropbox",
+    "omarchy.elsewhen",
+    "omarchy.emojis",
+    "omarchy.fingerprint",
+    "omarchy.idle",
+    "omarchy.image-picker",
+    "omarchy.indicators",
+    "omarchy.keyboard-layout",
+    "omarchy.local-models",
+    "omarchy.lock",
+    "omarchy.media",
+    "omarchy.menu",
+    "omarchy.microphone",
+    "omarchy.monitor",
+    "omarchy.mv7plus",
+    "omarchy.nightlight",
+    "omarchy.notifications",
+    "omarchy.osd",
+    "omarchy.polkit",
+    "omarchy.power",
+    "omarchy.reminders",
+    "omarchy.remote-session",
+    "omarchy.spacer",
+    "omarchy.speedtest",
+    "omarchy.system-update",
+    "omarchy.tailscale",
+    "omarchy.weather",
+    "omarchy.wifiqr"
+  ],
+  "plugins": []
+}

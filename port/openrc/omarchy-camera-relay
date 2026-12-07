@@ -1,0 +1,33 @@
+#!/sbin/openrc-run
+# Gentoo port of default/systemd/user/omarchy-camera-relay.service, as an OpenRC user service.
+# port/bin/systemctl installs it to ~/.config/rc/init.d when `omarchy-camera-tuning on` enables it,
+# filling in @PORT_BIN@.
+description="Omarchy webcam relay and image tuning"
+supervisor=supervise-daemon
+command="@PORT_BIN@/omarchy-camera-relay"
+# Restart=on-failure, RestartSec=2
+respawn_delay=2
+respawn_max=0
+# The journal stand-in that port/bin/omarchy-camera-guard follows.
+output_log="${XDG_RUNTIME_DIR}/omarchy-camera-relay.log"
+error_log="${XDG_RUNTIME_DIR}/omarchy-camera-relay.log"
+
+depend() {
+	# Open the v4l2loopback output before WirePlumber probes V4L2 devices.
+	before wireplumber
+}
+
+start_pre() {
+	# ConditionPathExists=%E/omarchy/camera-relay.env
+	[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/camera-relay.env" ] || {
+		eerror "No camera tuning installed (omarchy-camera-tuning on)"
+		return 1
+	}
+	# ExecStartPre=-omarchy-hw-wait-camera-access
+	"@PORT_BIN@/omarchy-hw-wait-camera-access" || true
+}
+
+start_post() {
+	# ExecStartPost=-relay --wait-ready
+	"@PORT_BIN@/omarchy-camera-relay" --wait-ready || true
+}

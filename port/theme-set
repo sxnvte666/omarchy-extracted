@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+name=${1:-}
+if (( $# != 1 )) || [[ ! $name =~ ^[a-z0-9][a-z0-9-]*$ || ! -f $root/themes/$name/colors.toml ]]; then
+  printf 'Usage: %s <installed-theme-name>\n' "$0" >&2
+  exit 2
+fi
+link=$root/port/theme
+if [[ -e $link && ! -L $link ]]; then
+  printf 'Refusing to replace non-symlink: %s\n' "$link" >&2
+  exit 1
+fi
+tmp=$(mktemp -d "$root/port/.theme.XXXXXX")
+trap 'rm -f -- "$tmp/link"; rmdir -- "$tmp" 2>/dev/null || true' EXIT
+ln -s -- "../themes/$name" "$tmp/link"
+mv -Tf -- "$tmp/link" "$link"
+colors=$(base64 -w0 "$root/themes/$name/colors.toml")
+shell=""
+if [[ -f $root/themes/$name/shell.toml ]]; then
+  shell=$(base64 -w0 "$root/themes/$name/shell.toml")
+fi
+if [[ -n ${WAYLAND_DISPLAY:-} ]] && result=$(quickshell ipc -p "$root/shell" call shell applyTheme "$colors" "$shell" 2>/dev/null) && [[ $result == "ok" ]]; then
+  printf 'Theme applied: %s\n' "$name"
+else
+  printf 'Theme saved: %s (will load on the next launch)\n' "$name"
+fi
+
+# Gentoo port: as upstream's omarchy-theme-set, the wallpaper follows the theme: the new
+# theme's first Omarchy still (from port/backgrounds-convert), unless the current wallpaper is
+# a custom one, which stays. Themes without stills (Noir) keep the current wallpaper.
+# shortcut: always the theme's first still, upstream remembers the last one per theme; add that if asked.
+stills=${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/backgrounds
+current=""
+[[ -e $root/port/background ]] && current=$(readlink -f -- "$root/port/background")
+if [[ -z $current || $current == "$stills"/* || $current == "$root/backgrounds"/* ]]; then
+  first=$(find -L "$stills/$name" -maxdepth 1 -type f ! -name '.*' \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) 2>/dev/null | sort | head -n 1 || true)
+  if [[ -n $first ]] && "$root/port/wallpaper-set" "$first" >/dev/null 2>&1; then
+    printf 'Wallpaper: %s\n' "${first##*/}"
+  fi
+fi

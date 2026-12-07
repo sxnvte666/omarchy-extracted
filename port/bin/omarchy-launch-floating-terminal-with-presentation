@@ -1,0 +1,5 @@
+#!/bin/bash
+# Gentoo port of bin/omarchy-launch-floating-terminal-with-presentation: kitty replaces
+# uwsm-app and xdg-terminal-exec; the gum logo is skipped.
+cmd="$*"
+exec setsid kitty --class=org.omarchy.terminal --title=Omarchy -e bash -c "$cmd; code=\$?; if (( code != 130 )); then omarchy-show-done \$code; fi"

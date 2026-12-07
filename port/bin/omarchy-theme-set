@@ -1,0 +1,3 @@
+#!/bin/bash
+# Gentoo port: the theme picker's choice goes to the port's theme selection (port/theme-set).
+exec "$OMARCHY_PATH/port/theme-set" "$@"

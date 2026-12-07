@@ -1,0 +1,9 @@
+#!/bin/bash
+# Gentoo port: no pacman. Succeeds when the package's command is already there (only
+# omarchy-setup-git calls this, for github-cli); otherwise says what to emerge and fails.
+case ${1:-} in
+  github-cli) command -v gh >/dev/null && exit 0; atom=dev-util/github-cli ;;
+  *) atom=$1 ;;
+esac
+echo "Not installed: $1. Install it with Portage (sudo emerge -av $atom), then run this again." >&2
+exit 1

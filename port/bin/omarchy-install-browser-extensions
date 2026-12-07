@@ -1,0 +1,4 @@
+#!/bin/bash
+# Gentoo port: Omarchy's bundled Chromium extensions (and their install helpers and policy
+# files) are not part of this port, so there is nothing to install and --check reports current.
+exit 0

@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+if (( $# == 0 )); then
+  if ! selected=$(zenity --file-selection --title="Choose wallpaper" --file-filter="Images | *.png *.jpg *.jpeg"); then
+    exit 0
+  fi
+elif (( $# == 1 )); then
+  selected=$1
+else
+  printf 'Usage: %s [image-path]\n' "$0" >&2
+  exit 2
+fi
+if ! path=$(readlink -f -- "$selected") || [[ ! -f $path || ! -r $path ]]; then
+  printf 'Cannot read image: %s\n' "$selected" >&2
+  exit 1
+fi
+mime=$(file --brief --mime-type -- "$path")
+if [[ $mime != "image/png" && $mime != "image/jpeg" ]]; then
+  printf 'Wallpaper must be a PNG or JPEG image.\n' >&2
+  exit 1
+fi
+link=$root/port/background
+if [[ -e $link && ! -L $link ]]; then
+  printf 'Refusing to replace non-symlink: %s\n' "$link" >&2
+  exit 1
+fi
+tmp=$(mktemp -d "$root/port/.background.XXXXXX")
+trap 'rm -f -- "$tmp/link"; rmdir -- "$tmp" 2>/dev/null || true' EXIT
+ln -s -- "$path" "$tmp/link"
+mv -Tf -- "$tmp/link" "$link"
+if [[ -n ${WAYLAND_DISPLAY:-} ]] && quickshell ipc -p "$root/shell" call background refresh >/dev/null 2>&1; then
+  printf 'Wallpaper applied.\n'
+else
+  printf 'Wallpaper saved for the next launch.\n'
+fi

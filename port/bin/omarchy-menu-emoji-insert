@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# omarchy:summary=Insert an emoji into the focused application
+# omarchy:group=menu
+# omarchy:args=<emoji>
+# omarchy:hidden=true
+
+emoji="${1:-}"
+
+[[ -n $emoji ]] || exit
+
+# Gentoo port: the emoji stays on the clipboard, and omarchy-paste-shortcut pastes it
+# (Ctrl+Shift+V in terminals, Ctrl+V elsewhere); Shift+Insert pastes the primary
+# selection in Kitty, and wtype is not installed.
+printf '%s' "$emoji" | wl-copy --type text/plain --sensitive || exit
+sleep 0.15
+omarchy-paste-shortcut

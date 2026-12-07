@@ -1,0 +1,21 @@
+#!/bin/bash
+# Gentoo port: upstream's version drives Omarchy's theme state and Hyprland reload; here the
+# picker's choice goes through port/wallpaper-set (PNG/JPEG), and a refusal is shown.
+# An Omarchy still (port/backgrounds-convert cache or the backgrounds/ submodule) also switches
+# to its theme first; a custom wallpaper leaves the theme alone (user's choice).
+[[ -n ${1:-} ]] || { echo "Usage: omarchy-theme-bg-set <path-to-image>" >&2; exit 1; }
+stills=${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/backgrounds
+theme=""
+case $1 in
+  "$stills"/*/*) theme=${1#"$stills"/} ;;
+  "$OMARCHY_PATH/backgrounds"/*/*) theme=${1#"$OMARCHY_PATH/backgrounds"/} ;;
+esac
+theme=${theme%%/*}
+if [[ -n $theme && -f $OMARCHY_PATH/themes/$theme/colors.toml && $(readlink "$OMARCHY_PATH/port/theme") != "../themes/$theme" ]]; then
+  # theme-set picks the theme's first still; the wallpaper-set below then sets the chosen one.
+  "$OMARCHY_PATH/port/theme-set" "$theme" >/dev/null 2>&1 || true
+fi
+if ! err=$("$OMARCHY_PATH/port/wallpaper-set" "$1" 2>&1 >/dev/null); then
+  omarchy-notification-send "Wallpaper not set" "$err" -t 4000
+  exit 1
+fi

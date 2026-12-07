@@ -1,0 +1,50 @@
+#!/bin/bash
+# Gentoo port: Omarchy's theme stills (the backgrounds/ submodule, upstream's
+# omarchy-themes-backgrounds) are mostly WebP, which Qt shows only with dev-qt/qtimageformats.
+# This writes JPEG copies to ~/.cache/omarchy/backgrounds/<theme>/ for the wallpaper switcher
+# (JPEG and PNG stills are linked as they are). Run it again after updating the submodule.
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+src=$root/backgrounds
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/backgrounds
+
+if ! compgen -G "$src/*/*" >/dev/null; then
+  echo "No theme backgrounds in $src: run 'git submodule update --init' first." >&2
+  exit 1
+fi
+command -v ffmpeg >/dev/null || { echo "ffmpeg is needed to convert the WebP stills." >&2; exit 1; }
+
+converted=0
+for dir in "$src"/*/; do
+  theme=$(basename "$dir")
+  out=$cache/$theme
+  mkdir -p "$out"
+  declare -A wanted=()
+  for file in "$dir"*; do
+    [[ -f $file ]] || continue
+    name=${file##*/}
+    stem=${name%.*}
+    case ${name,,} in
+      *.jpg | *.jpeg | *.png)
+        ln -sfn "$file" "$out/$name"
+        wanted[$name]=1
+        ;;
+      *.webp)
+        wanted[$stem.jpg]=1
+        [[ $out/$stem.jpg -nt $file ]] && continue
+        # Written beside and renamed, so the switcher never lists a half-written file.
+        ffmpeg -v error -y -i "$file" -q:v 2 "$out/.partial-$stem.jpg"
+        mv -f "$out/.partial-$stem.jpg" "$out/$stem.jpg"
+        converted=$((converted + 1))
+        ;;
+    esac
+  done
+  # Drop copies whose still is gone from the submodule.
+  for old in "$out"/*; do
+    [[ -e $old || -L $old ]] || continue
+    [[ -n ${wanted[${old##*/}]:-} ]] || rm -f "$old"
+  done
+  unset wanted
+done
+
+echo "Theme backgrounds ready in $cache ($converted converted)."

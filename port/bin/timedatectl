@@ -1,0 +1,16 @@
+#!/bin/bash
+# Gentoo port: OpenRC has no systemd-timedated. This covers the two read-only calls the
+# elsewhen panel makes; setting the zone needs root (its `sudo -n timedatectl` fails safely).
+zoneinfo=/usr/share/zoneinfo
+case "$*" in
+  "show -p Timezone --value")
+    zone=$(readlink /etc/localtime) || zone=""
+    [[ $zone == *zoneinfo/* ]] && zone=${zone#*zoneinfo/} || zone=$(cat /etc/timezone 2>/dev/null)
+    echo "${zone:-UTC}" ;;
+  list-timezones)
+    # As systemd: every zone and link in tzdata.zi.
+    awk '$1 == "Z" { print $2 } $1 == "L" { print $3 }' "$zoneinfo/tzdata.zi" | sort -u ;;
+  *)
+    echo "timedatectl (Gentoo port): only 'show -p Timezone --value' and 'list-timezones' are supported" >&2
+    exit 1 ;;
+esac

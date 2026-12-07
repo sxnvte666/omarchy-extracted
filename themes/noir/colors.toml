@@ -1,0 +1,35 @@
+# Noir, from pistachio-shell src/Theme.qml and integrations/kitty/kitty-noir.conf
+mode = "dark"
+
+accent = "#bdbdbd"
+selection = "#262626"
+muted = "#5e5e5e"
+
+splash_accent = "#bdbdbd"
+splash_foreground = "#e6e6e6"
+
+background = "#111111"
+dark_background = "#0b0b0b"
+darker_background = "#0b0b0b"
+lighter_background = "#1a1a1a"
+
+foreground = "#e6e6e6"
+dark_foreground = "#5e5e5e"
+light_foreground = "#a6a6a6"
+bright_foreground = "#f7f7f7"
+
+red = "#c9675c"
+yellow = "#d2d2d2"
+orange = "#c4c4c4"
+green = "#bdbdbd"
+cyan = "#c8c8c8"
+blue = "#b4b4b4"
+magenta = "#bebebe"
+brown = "#333333"
+
+bright_red = "#c9675c"
+bright_yellow = "#d2d2d2"
+bright_green = "#bdbdbd"
+bright_cyan = "#c8c8c8"
+bright_blue = "#b4b4b4"
+bright_magenta = "#bebebe"

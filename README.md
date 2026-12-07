@@ -1,0 +1,343 @@
+# Omarchy Shell for Gentoo
+
+**[Omarchy](https://omarchy.org)'s Quickshell desktop shell, ported to Gentoo with OpenRC and
+elogind.** No systemd, no UWSM, no pacman: the bar, dock, menu, lock screen, notifications
+and plugins you know from Omarchy, running on your own Hyprland setup.
+
+> A port, not a rewrite. Extracted from Omarchy source code. Upstream files are reused as they are; every change is a small,
+> commented `Gentoo port:` diff. The port never installs software for you.
+
+> [!WARNING]
+> **AI-made port.** The porting work (scripts, QML edits, tests and documentation) was done by
+> AI coding agents, **OpenAI Codex** and **Anthropic's Claude Code**, directed and checked by the
+> maintainer on a real Gentoo desktop. It is not affiliated with or endorsed by Omarchy.
+> Read what a script runs before you trust it, and see [`docs/PORT-STATUS.md`](docs/PORT-STATUS.md)
+> for what was actually tested.
+
+## How complete is it?
+
+**About four fifths of Omarchy's shell runs on Gentoo**, counted against upstream
+revision `8351a1450`:
+
+| Part | Ported | |
+|---|---|---|
+| Shell plugins (bar widgets, panels, services, overlays) | **38 of 44** | 86% |
+| Menu entries, not counting the sections left out on purpose (Install, Remove, Update, screensaver, Arch-only setup) | **143 of 181** | 79% |
+
+Not ported yet: five Arch/systemd plugins (agents, dropbox, fingerprint, local-models,
+tailscale; system-update is left out on purpose), and a few menu entries: Appearance →
+Windows → Transparency, Font, Icons, Branding, Workspace Layout and Animations, some Learn
+links, and Arch-only system entries (snapshots, hibernate, Tiny).
+Details in [`docs/TODO.md`](docs/TODO.md).
+
+## What you get
+
+| | |
+|---|---|
+| **Bar** | Workspaces, media, clock, weather, indicators (recording, do not disturb, stay awake, night light, reminders), tray, Bluetooth, microphone, audio, network with DNS switching, monitor panel |
+| **Launcher** | Dock with pins, app grid, the Omarchy menu (Super+Alt+Space) |
+| **Desktop** | Notifications with history, on-screen volume, clipboard history, emoji picker, wallpaper switcher with Omarchy's 101 theme wallpapers, 26 themes |
+| **Session** | Lock screen (PAM), idle lock, lock before suspend, polkit agent, power menu through elogind |
+| **Capture** | Screenshots ([omasnap](https://github.com/omacom/omasnap)), screen recording (with desktop/mic audio, optional webcam), OCR, colour picker, QR |
+| **Tools** | Reminders, network and disk speed tests, night light, keybinding viewer, default browser/editor, git setup |
+| **Plugins** | `omarchy plugin add/enable/disable/update/remove`, the upstream plugin system |
+
+Ported for other hardware but off by default: battery and power profiles, Wi-Fi QR code,
+Shure MV7+ microphone, world clock (elsewhen), laptop display/touchpad/touchscreen
+toggles, LocalSend sharing, the camera relay and tuning panel for Snapdragon / Intel IPU7
+laptops. Not ported: Omarchy's installer and update menus (Install, Remove, Update) and the
+screensaver.
+The full list is in [`docs/TODO.md`](docs/TODO.md) (Decisions).
+
+## Requirements
+
+- Gentoo with **OpenRC** and **elogind**
+- **Hyprland 0.57+ with a Lua config** (`gui-wm/hyprland` from the
+  [hyproverlay](https://codeberg.org/hyproverlay/hyproverlay) overlay)
+- **Quickshell 0.3.2** (`gui-apps/quickshell` from [GURU](https://wiki.gentoo.org/wiki/Project:GURU)), Qt 6
+- NetworkManager, PipeWire with WirePlumber, BlueZ
+
+Packages the shell uses:
+
+```bash
+sudo emerge -av gui-apps/quickshell x11-terms/kitty app-misc/jq gui-apps/wl-clipboard \
+  gui-apps/grim gui-apps/slurp gui-apps/hyprsunset gui-apps/hyprpicker gnome-extra/zenity \
+  app-misc/fastfetch dev-lang/lua:5.4 dev-python/pygobject x11-misc/xdg-utils \
+  sys-apps/xdg-desktop-portal gui-libs/xdg-desktop-portal-hyprland \
+  media-video/gpu-screen-recorder media-video/ffmpeg app-text/tesseract sys-process/at
+```
+
+The bar's menu button uses **JetBrainsMono Nerd Font** (the Gentoo glyph).
+
+Optional, per feature:
+
+| Feature | Package |
+|---|---|
+| Screenshots | [omasnap](https://github.com/omacom/omasnap), built from source (needs `kde-plasma/layer-shell-qt`, `app-arch/libdeflate`, CMake) |
+| Network speed test | [omarchy-speedtest](https://github.com/omacom/omarchy-speedtest), built with `dev-lang/go` |
+| QR code capture | `media-gfx/zbar` |
+| Wi-Fi QR code | `media-gfx/qrencode` |
+| Recording with webcam | `media-libs/libv4l[utils]` |
+| Laptop camera relay and tuning panel (Snapdragon / Intel IPU7 laptops Omarchy has a tuning for) | `media-libs/libcamera[gstreamer]`, `media-plugins/gst-plugins-v4l2`, `media-libs/gstreamer[introspection]`, `media-libs/libv4l[utils]`, the out-of-tree v4l2loopback kernel module, and OpenRC user services (`pam_openrc`). Turn it on with `port/run omarchy-camera-tuning on` and `omarchy plugin enable omarchy.camera` |
+| Power profiles | `sys-power/power-profiles-daemon` |
+| Faster wallpaper thumbnails | `media-libs/vips` |
+| GitHub sign-in (Setup → Git) | `dev-util/github-cli` |
+| Plugin hot reload | `sys-fs/inotify-tools` |
+| Sharing | LocalSend (Flatpak or AppImage, with a `localsend` command on PATH) |
+
+## Installation
+
+**1. Clone** anywhere you like; the examples use `~/.local/share/omarchy-gentoo`.
+`--recursive` also fetches Omarchy's wallpapers (the `backgrounds/` submodule, about 80 MB).
+
+```bash
+git clone --recursive https://github.com/sxnvte666/omarchy-extracted.git ~/.local/share/omarchy-gentoo
+cd ~/.local/share/omarchy-gentoo
+```
+
+**2. Try it first** in a nested Hyprland window, without touching your desktop
+(Ctrl+Alt+M menu, Ctrl+Alt+Space apps, Ctrl+Alt+Shift+Q to close):
+
+```bash
+port/try-nested
+```
+
+**3. Pick a wallpaper and a theme.** First prepare Omarchy's own wallpapers for the
+switcher (they ship as WebP; this writes JPEG copies to `~/.cache/omarchy/backgrounds`,
+takes about half a minute, and needs only ffmpeg). The wallpaper is a link to any PNG or JPEG:
+
+```bash
+port/backgrounds-convert          # again after `git submodule update`
+port/wallpaper-set ~/Pictures/Wallpapers/my-wallpaper.jpg
+port/theme-set tokyo-night        # any folder name under themes/
+```
+
+**4. Start reminders' timer service** (reminders are `at` jobs):
+
+```bash
+sudo rc-update add atd default && sudo rc-service atd start
+```
+
+**5. Stop anything that would compete** for the same roles: another notification daemon
+(mako, dunst, swaync), another polkit agent, another bar or Quickshell config.
+
+**6. Add the shell to your Hyprland Lua config.** Adjust `root` to where you cloned it:
+
+```lua
+local root = os.getenv("HOME") .. "/.local/share/omarchy-gentoo"
+local ipc  = root .. "/port/omarchy-ipc "
+
+-- Start the shell with Hyprland
+hl.on("hyprland.start", function()
+    hl.exec_cmd(root .. "/port/launch --standalone")
+end)
+
+-- Let a restarted shell take over a lock screen whose shell crashed
+hl.config({ misc = { allow_session_lock_restore = true } })
+
+-- Keys (Omarchy's defaults); a description makes a bind show in Learn → Keybindings
+hl.bind("SUPER + SPACE",        hl.dsp.exec_cmd(ipc .. "apps"),      { description = "App grid" })
+hl.bind("SUPER + ALT + SPACE",  hl.dsp.exec_cmd(ipc .. "menu"),      { description = "Omarchy menu" })
+hl.bind("SUPER + CTRL + V",     hl.dsp.exec_cmd(ipc .. "clipboard"), { description = "Clipboard history" })
+hl.bind("SUPER + SHIFT + L",    hl.dsp.exec_cmd(ipc .. "call lock lock"), { description = "Lock screen" })
+hl.bind("SUPER + CTRL + SPACE", hl.dsp.exec_cmd(ipc .. [[call shell summon omarchy.image-picker '{"source":"backgrounds"}']]), { description = "Wallpaper switcher" })
+hl.bind("PRINT",                hl.dsp.exec_cmd(root .. "/port/run omarchy-capture-screenshot"), { description = "Screenshot" })
+hl.bind("ALT + PRINT",          hl.dsp.exec_cmd(root .. "/port/run omarchy-capture-screenrecording --stop-recording || " .. ipc .. [[call shell summon omarchy.menu '{"menu":"trigger.capture.screenrecord"}']]), { description = "Record screen, or stop" })
+
+-- Optional: keep monitor panel changes across Hyprland restarts (load after your monitor rules)
+pcall(dofile, root .. "/port/hypr/monitor-settings.lua")
+-- Optional: window rules for the webcam overlay of screen recording
+pcall(dofile, root .. "/port/hypr/webcam-overlay.lua")
+-- Optional: apply Appearance → Menu Bar / Dock / Windows toggles (glassy blur, corners, gaps,
+-- one-window ratio); load it after your own look settings
+pcall(dofile, root .. "/port/hypr/toggles.lua")
+```
+
+**7. Optional: the `omarchy` command for plugins.**
+
+```bash
+ln -s ~/.local/share/omarchy-gentoo/port/omarchy ~/.local/bin/omarchy
+omarchy plugin list
+omarchy plugin enable omarchy.battery
+```
+
+> [!NOTE]
+> **Plugins may not work on Gentoo.** Omarchy's plugins are written for Arch: many call
+> pacman, systemd (`systemctl`, user units), UWSM or `sudo`, or expect Omarchy's own
+> Hyprland config. The built-in plugins that this port could not adapt (agents, dropbox,
+> fingerprint, local-models, system-update, tailscale) are refused by
+> `omarchy plugin enable` with the reason. **Third-party plugins are not checked at all**:
+> they run unsandboxed inside the shell, so read what a plugin runs before you add it,
+> and expect some to fail or need porting.
+
+**8. Log out and back in.** The shell starts with Hyprland.
+
+## Everyday use
+
+| | |
+|---|---|
+| Menu | Super+Alt+Space, or the Gentoo logo on the bar |
+| Themes | Menu → Appearance → Theme, or `port/theme-set <name>` |
+| Wallpaper | Super+Ctrl+Space, Menu → Appearance → Wallpaper, or `port/wallpaper-set <image>` |
+| Plugins | Menu → Setup → Plugins, or `omarchy plugin ...` |
+| Shell config | `port/session.json` (bar layout, dock pins, idle timeout, disabled plugins) |
+| Talk to the shell | `port/omarchy-ipc apps \| menu \| clipboard \| ping \| call <target> <method> [args]` |
+
+Notifications and clipboard history stay inside the clone, in `port/state/` (not in Git).
+
+## Make it yours
+
+Most of the shell is set up by using it; the rest lives in a few plain files.
+
+### Where your settings live
+
+Settings you write by hand, inside the clone (`<repo>`) or in your home directory:
+
+| File | Holds | Who writes it |
+|---|---|---|
+| `<repo>/port/session.json` | Bar layout and widgets, dock pins and options, idle timeout, disabled plugins | You and the shell (not in Git; first launch copies it from `port/session.default.json`, Omarchy's defaults) |
+| `<repo>/port/menu-user.jsonc` | Your own menu entries | You (create it; not in Git) |
+| `~/.config/omarchy/shell.toml` | Look overrides for every theme: font size, spacing, bar size, colours | You; Monitor panel → text size also edits `[font]` |
+| `<repo>/themes/<name>/` | Themes (`colors.toml`, optional `shell.toml`) | You, for your own themes |
+| `~/.config/hypr/` | Keybindings, autostart, monitor rules: your Hyprland config | You |
+| `~/.config/omarchy/plugins/` | Third-party plugins | `omarchy plugin add / remove` |
+
+Choices the shell saves for you when you pick something:
+
+| File | Holds |
+|---|---|
+| `<repo>/port/theme`, `<repo>/port/background` | Links to the current theme and wallpaper (`port/theme-set`, `port/wallpaper-set`; the wallpaper link is not in Git) |
+| `~/.local/state/omarchy/monitors/settings` | Monitor panel resolution, scale and rotation (applied by `port/hypr/monitor-settings.lua`) |
+| `~/.local/state/omarchy/settings/weather.json` | Weather location |
+| `~/.local/state/omarchy/defaults/editor` | Default editor (Setup → Defaults) |
+| `~/.cache/omarchy/backgrounds/` | JPEG copies of Omarchy's theme wallpapers (`port/backgrounds-convert`) |
+| `~/.config/mimeapps.list` | Default browser, and text files opening in your editor |
+| `<repo>/port/state/` | Notification history, clipboard history, stay-awake (private, not in Git) |
+
+Keep `port/session.json` and `port/menu-user.jsonc` with your dotfiles if you want to carry
+your setup to another machine; the files under `~/.local/state` are written again whenever you
+make those choices in the shell.
+
+**Bar.** Use the bar itself: drag empty bar space (or click and hold) to move it to another
+screen edge, double-click empty space in the middle to cycle the background (clear,
+glassy, opaque), and drag widgets to reorder them. Turn widgets on or off under
+Menu → Setup → Plugins, or with `omarchy plugin enable|disable <id>` (`omarchy plugin list`
+shows the ids). To edit by hand, change `bar.layout` in `port/session.json`. It has five
+slots, `left`, `centerBegin`, `center`, `centerEnd` and `right`, and some widgets take
+options:
+
+```json
+"center": [
+  { "id": "omarchy.clock", "format": "ddd d MMM HH:mm" }
+]
+```
+
+**Dock.** Right-click the dock's apps button for its settings (edge, when it shows,
+background), right-click an app to pin or unpin it, and drag to reorder. In
+`port/session.json`, `dock` holds `position` (`top`, `bottom`, `left`, `right`), `visibility`
+(`always`, `first-app`, `hidden`, `off`), `background` (`auto`, `glassy`, `none`) and the
+`pinned` list of desktop-file ids.
+
+**Idle.** `idle.lock` in `port/session.json` is the number of seconds before the screen
+locks; `0` turns idle locking off.
+
+**Theme.** Pick one under Menu → Appearance → Theme: a grid of theme previews (Noir and
+Pistachio Noir get a colour swatch). To make your own, copy a folder in
+`themes/` (for example `themes/noir`), edit its `colors.toml`, and select it with
+`port/theme-set <folder-name>`. Themes change the shell's colours, not your apps.
+
+**Wallpapers and themes go together.** The switcher shows all of Omarchy's wallpapers next to
+your own (`~/Pictures/Wallpapers`, `~/.config/omarchy/backgrounds/<theme>/`). Picking an Omarchy
+wallpaper also switches to its theme; picking one of yours changes only the wallpaper. Switching
+theme switches to that theme's first Omarchy wallpaper, unless your wallpaper is one of your own:
+that one stays. Themes without Omarchy wallpapers (Noir, Pistachio Noir) keep the current one.
+
+**Fine-tuning the look.** Create `~/.config/omarchy/shell.toml` to override any theme value
+for every theme: font size, spacing, bar size, colours of controls and popups. The keys
+are the ones in [`default/themed/shell.toml.tpl`](default/themed/shell.toml.tpl); yours win
+over the theme's:
+
+```toml
+[font]
+base-size = 13
+
+[spacing]
+scale = 1.1
+
+[bar]
+size-horizontal = 30
+```
+
+**Menu.** Add or change entries in `port/menu-user.jsonc` (create it; it is not in Git).
+It uses the format of `port/menu.jsonc` and is merged over it by id: reuse an id to change
+that entry, or add a new one. Dotted ids place an entry in a submenu, and `when` hides
+it unless a shell condition succeeds:
+
+```jsonc
+{
+  "trigger.htop": {"icon": "󰍛", "label": "System Monitor", "when": "command -v htop >/dev/null", "action": "omarchy-launch-tui htop"}
+}
+```
+
+**Keys.** Keybindings live in your own Hyprland config (see step 6). Give each one a
+`description` and it shows up, searchable and runnable, in Menu → Learn → Keybindings.
+
+> [!TIP]
+> Edit `port/session.json` by hand only while the shell is stopped, or restart it
+> afterwards: the shell rewrites that file when you change things from the bar or dock.
+> It is yours and not in Git, so `git pull` never touches it. Delete it to start over
+> from Omarchy's defaults (`port/session.default.json`) on the next launch.
+
+## Documentation
+
+- [`docs/README.LLM.md`](docs/README.LLM.md): the README for AI agents, with detailed notes on every ported feature and how it behaves on Gentoo
+- [`docs/PORT-STATUS.md`](docs/PORT-STATUS.md): what was tested, how, and what was not
+- [`docs/TODO.md`](docs/TODO.md): remaining work and the porting decisions
+- [`AGENTS.md`](AGENTS.md): guide for AI coding agents working on this repo
+
+## Credits
+
+Omarchy is by David Heinemeier Hansson and contributors, released under the MIT License
+(see [`LICENSE`](LICENSE)). This port reuses its shell, scripts and themes; the Noir and
+Pistachio Noir themes come from the Pistachio shell. The port itself was written by OpenAI Codex
+and Claude Code (see the disclaimer at the top).
+
+## Repository layout
+
+```text
+.
+├── README.md              this page
+├── AGENTS.md              guide for AI coding agents
+├── LICENSE                Omarchy's MIT license
+├── docs/
+│   ├── README.LLM.md      the README for AI agents (detailed feature notes)
+│   ├── PORT-STATUS.md     what was tested, how, and what was not
+│   └── TODO.md            remaining work and the porting decisions
+├── shell/                 the Quickshell config: upstream QML with small `Gentoo port:` edits
+│   ├── shell.qml          entry point
+│   ├── Commons/, Ui/      shared colours, styles, widgets
+│   ├── services/          shell-wide services
+│   └── plugins/           bar, dock, menu, lock, notifications, clipboard, panels, …
+├── port/                  everything Gentoo-specific
+│   ├── launch             starts the shell (--standalone is the real desktop)
+│   ├── try-nested         runs it in a nested Hyprland window for testing
+│   ├── omarchy-ipc        talk to the running shell (apps, menu, clipboard, call …)
+│   ├── omarchy            `omarchy plugin …` command
+│   ├── run                runs one port/bin command with the port's environment
+│   ├── theme-set, wallpaper-set
+│   ├── backgrounds-convert  makes Omarchy's WebP wallpapers usable (JPEG copies in ~/.cache)
+│   ├── session.default.json  Omarchy's default shell config, copied to session.json on first launch
+│   ├── session.json       your shell config (bar, dock, idle, plugins; not in Git)
+│   ├── shell.json         side-by-side preview profile
+│   ├── menu.jsonc         the menu
+│   ├── theme → ../themes/…, background → your image (links)
+│   ├── bin/               the only commands the shell runs: audited links into bin/, or ported copies
+│   ├── hypr/              Lua snippets to load from your Hyprland config
+│   ├── tests/             focused test scripts
+│   └── state/             private runtime state (not in Git)
+├── themes/                upstream themes plus Noir and Pistachio Noir
+├── backgrounds/           Omarchy's theme wallpapers (git submodule: omacom/omarchy-themes-backgrounds)
+├── bin/                   upstream Omarchy commands, untouched and not on PATH (many are Arch-only)
+├── default/, config/      upstream defaults; the shell reads its translations (default/i18n) and a few defaults from here
+└── applications/          upstream desktop entry used by the default-editor setting
+```

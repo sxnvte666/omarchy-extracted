@@ -1,0 +1,20 @@
+#!/sbin/openrc-run
+# Gentoo port of default/systemd/user/omarchy-camera-guard.service, as an OpenRC user service.
+# port/bin/systemctl installs it to ~/.config/rc/init.d, filling in @PORT_BIN@.
+description="Keep the Omarchy userland webcam relay healthy"
+supervisor=supervise-daemon
+command="@PORT_BIN@/omarchy-camera-guard"
+# Restart=always, RestartSec=2
+respawn_delay=2
+respawn_max=0
+
+depend() {
+	want omarchy-camera-relay
+	after omarchy-camera-relay
+}
+
+start_pre() {
+	[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/camera-relay.env" ] || return 1
+	# ExecCondition=guard --needed: stands down once libcamera 0.8.0 fixes the faults.
+	"@PORT_BIN@/omarchy-camera-guard" --needed
+}
