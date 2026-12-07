@@ -1,0 +1,8 @@
+#!/bin/bash
+# Gentoo port: local models (upstream's omarchy-models, systemd units and pacman) are not ported.
+# The agents panel asks for a status on every open: answer with nothing; refuse everything else.
+case ${1:-} in
+  status | refresh) exit 0 ;;
+esac
+echo "omarchy-models: local models are not ported to Gentoo (see docs/PORTING-PLUGINS.md)" >&2
+exit 1

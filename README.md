@@ -21,13 +21,13 @@ revision `8351a1450`:
 
 | Part | Ported | |
 |---|---|---|
-| Shell plugins (bar widgets, panels, services, overlays) | **38 of 44** | 86% |
-| Menu entries, not counting the sections left out on purpose (Install, Remove, Update, screensaver, Arch-only setup) | **143 of 181** | 79% |
+| Shell plugins (bar widgets, panels, services, overlays) | **39 of 44** | 89% |
+| Menu entries, not counting the sections left out on purpose (Install, Remove, Update, screensaver, Arch-only setup) | **155 of 181** | 86% |
 
-Not ported yet: five Arch/systemd plugins (agents, dropbox, fingerprint, local-models,
-tailscale; system-update is left out on purpose), and a few menu entries: Appearance →
-Windows → Transparency, Font, Icons, Branding, Workspace Layout and Animations, some Learn
-links, and Arch-only system entries (snapshots, hibernate, Tiny).
+Not ported: four Arch/systemd plugins the maintainer can't test (dropbox, fingerprint,
+local-models, tailscale; [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md) shows how to port
+them yourself; system-update is left out on purpose), and a few menu entries: Appearance →
+Branding, some Learn links, and Arch-only system entries (snapshots, hibernate, Tiny).
 Details in [`docs/TODO.md`](docs/TODO.md).
 
 ## What you get
@@ -36,7 +36,7 @@ Details in [`docs/TODO.md`](docs/TODO.md).
 |---|---|
 | **Bar** | Workspaces, media, clock, weather, indicators (recording, do not disturb, stay awake, night light, reminders), tray, Bluetooth, microphone, audio, network with DNS switching, monitor panel |
 | **Launcher** | Dock with pins, app grid, the Omarchy menu (Super+Alt+Space) |
-| **Desktop** | Notifications with history, on-screen volume, clipboard history, emoji picker, wallpaper switcher with Omarchy's 101 theme wallpapers, 26 themes |
+| **Desktop** | AI usage panel for Claude Code, Codex and other coding agents, notifications with history, on-screen volume, clipboard history, emoji picker, wallpaper switcher with Omarchy's 101 theme wallpapers, 26 themes |
 | **Session** | Lock screen (PAM), idle lock, lock before suspend, polkit agent, power menu through elogind |
 | **Capture** | Screenshots ([omasnap](https://github.com/omacom/omasnap)), screen recording (with desktop/mic audio, optional webcam), OCR, colour picker, QR |
 | **Tools** | Reminders, network and disk speed tests, night light, keybinding viewer, default browser/editor, git setup |
@@ -168,9 +168,9 @@ omarchy plugin enable omarchy.battery
 > [!NOTE]
 > **Plugins may not work on Gentoo.** Omarchy's plugins are written for Arch: many call
 > pacman, systemd (`systemctl`, user units), UWSM or `sudo`, or expect Omarchy's own
-> Hyprland config. The built-in plugins that this port could not adapt (agents, dropbox,
-> fingerprint, local-models, system-update, tailscale) are refused by
-> `omarchy plugin enable` with the reason. **Third-party plugins are not checked at all**:
+> Hyprland config. The built-in plugins that this port did not adapt (dropbox, fingerprint,
+> local-models, system-update, tailscale) are refused by `omarchy plugin enable` with the
+> reason; [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md) explains how to port one. **Third-party plugins are not checked at all**:
 > they run unsandboxed inside the shell, so read what a plugin runs before you add it,
 > and expect some to fail or need porting.
 
@@ -316,6 +316,7 @@ it unless a shell condition succeeds:
 - [`docs/README.LLM.md`](docs/README.LLM.md): the README for AI agents, with detailed notes on every ported feature and how it behaves on Gentoo
 - [`docs/PORT-STATUS.md`](docs/PORT-STATUS.md): what was tested, how, and what was not
 - [`docs/TODO.md`](docs/TODO.md): remaining work and the porting decisions
+- [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md): how to port the plugins that are still refused
 - [`AGENTS.md`](AGENTS.md): guide for AI coding agents working on this repo
 
 ## Credits
@@ -335,7 +336,8 @@ and Claude Code (see the disclaimer at the top).
 ├── docs/
 │   ├── README.LLM.md      the README for AI agents (detailed feature notes)
 │   ├── PORT-STATUS.md     what was tested, how, and what was not
-│   └── TODO.md            remaining work and the porting decisions
+│   ├── TODO.md            remaining work and the porting decisions
+│   └── PORTING-PLUGINS.md how to port the remaining plugins yourself
 ├── shell/                 the Quickshell config: upstream QML with small `Gentoo port:` edits
 │   ├── shell.qml          entry point
 │   ├── Commons/, Ui/      shared colours, styles, widgets

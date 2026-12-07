@@ -152,3 +152,13 @@ CLAUDE.md is now public and generic (imports AGENTS.md, adds live-desktop and Cl
 - Icons in a scratch HOME: Papercraft draws 182 icons (no `{{` left) and links them; Original removes all.
 - Not checked: the new menu entries opened on screen, the icon picker window, Glassy's
   gtk.css and terminal blocks, Font from the live menu.
+
+## Agents panel (2026-12-07)
+
+- `omarchy-agent-usage-update claude codex` run directly on the maintainer's machine: both records
+  written in about 2 s with plan and limit windows (Claude Code Pro, Codex Plus) and no errors.
+- Enabled live with only `claude` and `codex` on (bar, before Bluetooth); after a restart the panel's
+  own refresh wrote only those two records, the bar shows the agents icon, the shell log has no agents
+  errors, and the post-restart checks passed.
+- Not checked: the panel opened on screen, signing in or adding accounts from the panel, the terminal
+  and desktop-app buttons, "Make something cool", Chromium for Claude. Installs refuse by design.

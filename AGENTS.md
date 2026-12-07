@@ -24,6 +24,7 @@ human-readable front page (overview and installation); read it only for those.
 | `docs/README.LLM.md` | **The agent README**: detailed usage and behaviour notes for every ported feature |
 | `docs/TODO.md` | Remaining work, in order, and the **Decisions** section (what is ported, off, or ditched for good) |
 | `docs/PORT-STATUS.md` | What was tested, how (nested or live), and what was not |
+| `docs/PORTING-PLUGINS.md` | How to port the plugins that are still refused (dropbox, tailscale, fingerprint, local-models) |
 | `README.md` | Human-facing overview, requirements and installation steps |
 
 Check `docs/TODO.md` → "Decisions" before proposing work: ditched items are not to be

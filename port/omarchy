@@ -19,7 +19,7 @@ if [[ $sub == enable ]]; then
     [[ $arg == -* ]] && continue
     reason=""
     case $arg in
-      omarchy.agents|omarchy.dropbox|omarchy.fingerprint|omarchy.local-models|omarchy.system-update|omarchy.tailscale)
+      omarchy.dropbox|omarchy.fingerprint|omarchy.local-models|omarchy.system-update|omarchy.tailscale)
         reason="it runs Arch, systemd, UWSM or sudo commands" ;;
     esac
     [[ -z $reason ]] || { echo "omarchy: not enabling $arg: $reason" >&2; exit 1; }

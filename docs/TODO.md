@@ -151,8 +151,9 @@ Network (DNS stays in the network panel), Defaults → Dictation.
 Left out by the port (no Gentoo equivalent): Setup → Defaults → Terminal (xdg-terminal-exec
 is not packaged for Gentoo), Config → Hyprsunset (night light is shell-driven) and XCompose
 (systemd restart).
-Not ported, user chose "none for now" (may be asked later): agents, dropbox, fingerprint,
-local-models, tailscale. Appearance → Font, Icons, Windows → Window Opacity, Workspace Layout and Animations ported 2026-12-07 (user's go-ahead). Branding left out: it only changes the logo of Omarchy's About screen, which needs Omarchy's fastfetch config in /etc (a user's own fastfetch config wins anyway), and Set From Image needs ImageMagick; its Screensaver half is ditched.
+Agents panel ported 2026-12-07 (user's request; on here with Claude Code and Codex only).
+Not ported, and not planned on this machine (user, 2026-12-07: can't test, won't use): dropbox,
+fingerprint, local-models, tailscale. Other users can port them with docs/PORTING-PLUGINS.md. Appearance → Font, Icons, Windows → Window Opacity, Workspace Layout and Animations ported 2026-12-07 (user's go-ahead). Branding left out: it only changes the logo of Omarchy's About screen, which needs Omarchy's fastfetch config in /etc (a user's own fastfetch config wins anyway), and Set From Image needs ImageMagick; its Screensaver half is ditched.
 
 ## Known limits (no action unless the user asks)
 
