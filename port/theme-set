@@ -26,6 +26,8 @@ if [[ -n ${WAYLAND_DISPLAY:-} ]] && result=$(quickshell ipc -p "$root/shell" cal
 else
   printf 'Theme saved: %s (will load on the next launch)\n' "$name"
 fi
+# Gentoo port: as upstream, apps follow the theme (generated configs, kitty/btop reload).
+"$root/port/theme-sync" || printf 'App theme files not fully updated (port/theme-sync)\n' >&2
 
 # Gentoo port: as upstream's omarchy-theme-set, the wallpaper follows the theme: the new
 # theme's first Omarchy still (from port/backgrounds-convert), unless the current wallpaper is

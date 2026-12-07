@@ -60,11 +60,13 @@ ported or suggested again.
 | `port/shell.json` | Side-by-side preview profile |
 | `port/menu.jsonc` | The menu; ids follow upstream `default/omarchy/omarchy-menu.jsonc` |
 | `port/theme`, `port/background` | Links to the selected theme and wallpaper (`port/theme-set`, `port/wallpaper-set`) |
+| `port/theme-sync` | Renders upstream's app theme templates into `~/.local/state/omarchy/current/theme` on every theme switch (off: `port/state/theme-sync-off`). Never edits app configs |
 | `port/state/` | Private notification, clipboard and stay-awake state (gitignored). Never read or log clipboard contents |
 | `port/omarchy-ipc` | IPC helper: `apps`, `menu`, `clipboard`, `ping`, `call <target> <method> [args]` |
 | `port/run` | Runs one `port/bin` command with the port's environment (for Hyprland bindings) |
 | `port/omarchy` | `omarchy plugin ...` only; refuses unported plugins and says why |
-| `port/hypr/` | Lua snippets users load from their own Hyprland config (monitor settings, menu toggles, webcam overlay) |
+| `port/hypr/` | Lua snippets users load from their own Hyprland config (monitor settings, menu toggles incl. window opacity and animations, workspace layouts, webcam overlay) |
+| `icons/` | Upstream icon sets for Appearance → Icons |
 | `port/openrc/` | OpenRC user-service scripts for the camera relay and watchdog |
 | `port/try-nested` | Nested Hyprland window on a private D-Bus, running the standalone profile |
 | `port/tests/` | Focused tests |
@@ -82,7 +84,7 @@ ported or suggested again.
 - Pass `OMARCHY_PORT_CONFIG=<copy of session.json>` to test a plugin without enabling it
   in the real config.
 - Tests in `port/tests/`: `theme-test.sh`, `wallpaper-test.sh`, `paste-test.sh`,
-  `reminder-test.sh`, `timedatectl-test.sh`, `camera-systemctl-test.sh`, `power-test.sh` (stub loginctl),
+  `theme-sync-test.sh`, `reminder-test.sh`, `timedatectl-test.sh`, `camera-systemctl-test.sh`, `power-test.sh` (stub loginctl),
   `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
   `lock-check.sh` is manual and uses the real PAM stack.
 - Never trigger a real reboot, shutdown or suspend, a DNS change, or Bluetooth pairing

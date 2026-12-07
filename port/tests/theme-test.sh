@@ -6,6 +6,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/port" "$tmp/themes/nord"
 cp "$root/port/theme-set" "$tmp/port/theme-set"
+# App theme files are covered by theme-sync-test.sh.
+printf '#!/bin/sh\n' >"$tmp/port/theme-sync" && chmod +x "$tmp/port/theme-sync"
 cp "$root/themes/nord/colors.toml" "$tmp/themes/nord/colors.toml"
 export WAYLAND_DISPLAY=""
 "$tmp/port/theme-set" nord >/dev/null

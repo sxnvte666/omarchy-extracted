@@ -16,6 +16,9 @@ fi
 export PATH="$OMARCHY_PATH/port/bin:$PATH"
 # Gentoo port: Omarchy's default theme until the user picks one (port/theme is not in Git).
 [[ -e $OMARCHY_PATH/port/theme || -L $OMARCHY_PATH/port/theme ]] || ln -s ../themes/tokyo-night "$OMARCHY_PATH/port/theme"
+# Gentoo port: render the app theme files once if they were never generated (port/theme-sync).
+[[ -d $HOME/.local/state/omarchy/current/theme && ! -L $HOME/.local/state/omarchy/current/theme ]] ||
+  "$OMARCHY_PATH/port/theme-sync" >/dev/null 2>&1 || true
 # Speed test client (github.com/omacom/omarchy-speedtest): upstream's package puts it in /usr/lib/omarchy.
 [[ -x /usr/lib/omarchy/speedtest ]] || export OMARCHY_SPEEDTEST_BINARY="${OMARCHY_SPEEDTEST_BINARY:-$HOME/.local/lib/omarchy/speedtest}"
 export QS_DISABLE_FILE_WATCHER=1

@@ -1,0 +1,14 @@
+#!/bin/bash
+# Gentoo port: upstream's omarchy-restart-shell restarts the shell through the session's systemd
+# environment. Here it is the documented restart: stop this checkout's shell by its exact command
+# line and start port/launch again through Hyprland, which gives it the session environment. The
+# work runs from Hyprland (--now), so it survives the shell that asked for it.
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+if [[ ${1:-} != --now ]]; then
+  exec hyprctl dispatch "hl.dsp.exec_cmd(\"$root/port/bin/omarchy-restart-shell --now\")" >/dev/null
+fi
+if pid=$(pgrep -xf "quickshell -n -p $root/shell"); then
+  kill $pid
+  timeout 5 bash -c "while kill -0 $pid 2>/dev/null; do sleep 0.1; done"
+fi
+exec "$root/port/launch" --standalone

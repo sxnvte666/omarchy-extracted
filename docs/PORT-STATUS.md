@@ -119,3 +119,36 @@ Theme grid, Appearance menus, camera (2026-12-07, user's request: "only if it is
 
 Public defaults (2026-12-07, user's request: "ship the Omarchy defaults, gitignore my config"): `port/session.json` and `port/theme` are gitignored. `port/session.default.json` is upstream's `config/omarchy/shell.json` with the six unported plugins in `disabledPlugins` and `idle.screensaver` 0; `port/launch` copies it to `port/session.json` and links `port/theme` to Tokyo Night when they are missing, and leaves existing ones alone (checked in a scratch copy of the repo with stub quickshell/setpriv). A headless session on the default config rendered upstream's bar layout (clock "dddd HH:mm", elsewhen, weather) with no errors; the dock showed only the app-grid button, because upstream's pins are Omarchy apps not present here. The user's own session.json and theme link were unchanged.
 CLAUDE.md is now public and generic (imports AGENTS.md, adds live-desktop and Claude Code tips); the machine-specific notes moved unchanged to the gitignored CLAUDE.local.md.
+
+## Theme sync (2026-12-07)
+
+- `port/theme-sync` (upstream `omarchy-theme-set-templates` plus the kitty/btop reload and the Claude
+  Code theme file). `port/tests/theme-sync-test.sh` (scratch HOME, stub pkill): all 23 templates render
+  with no `{{` left, kitty's background matches the theme's, the old link is replaced without writing
+  to `themes/`, a second run and the off switch work. `theme-test.sh` still passes (sync stubbed).
+- Live: generated for Miasma on the maintainer's desktop; kitty's parser loads the new include
+  (background `#222222`, opacity kept). Not checked by eye: kitty and btop recolouring on screen,
+  Neovim, Claude Code's `custom:omarchy` theme.
+- Neovim: Omarchy's `neovim.lua` is a LazyVim spec. On the maintainer's plain lazy.nvim config a small
+  adapter (outside the repo) loads its colorscheme plugin and follows theme switches; tested headless with a
+  scratch HOME (Miasma/Vantablack via aether, Gruvbox after a restart installs gruvbox.nvim, Noir). aether.nvim
+  has its own Omarchy watcher, which conflicts with such an adapter; the adapter keeps it off.
+
+## Appearance → Font, Icons, Window Opacity, Workspace Layout, Animations (2026-12-07)
+
+- Nested Hyprland with a bare config loading `port/hypr/toggles.lua` and scratch `XDG_STATE_HOME`: no
+  config errors; `no-animations` turns animations and shadows off; Glassy gives a kitty window opacity
+  0.75 with blur on; Opaque gives 1 with override (beats `inactive_opacity`); removing both restores the
+  config's own values.
+- Same session with upstream's `default/hypr/workspace-layouts.lua`: a scrolling default sets
+  `general:layout = scrolling`; `omarchy-hyprland-workspace-layout-default floating` (stubbed
+  notifications/shell IPC) keeps the busy workspace's layout in `1.lua` and a new window on an empty
+  workspace floats; tiling returns `dwindle`. `port/hypr/workspace-layouts.lua` itself was not loaded
+  in a session (its path pattern was checked with lua5.4).
+- `port/bin/omarchy-font-set` in a scratch HOME (stub restart/pkill/hook): kitty `font_family` replaced,
+  a user fonts.conf backed up then replaced. `port/bin/omarchy-restart-shell` run once on the live
+  desktop: new PID, notifications owner, polkit registered, one sleep inhibitor (an orphaned inhibitor
+  from an earlier restart was found and stopped; cause not found).
+- Icons in a scratch HOME: Papercraft draws 182 icons (no `{{` left) and links them; Original removes all.
+- Not checked: the new menu entries opened on screen, the icon picker window, Glassy's
+  gtk.css and terminal blocks, Font from the live menu.

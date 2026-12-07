@@ -1,0 +1,51 @@
+#!/bin/bash
+# Gentoo port: the app half of upstream's omarchy-theme-set. Renders Omarchy's templates
+# (default/themed/*.tpl, with upstream's omarchy-theme-set-templates) from the selected theme's
+# colors.toml into ~/.local/state/omarchy/current/theme, the folder app configs include
+# (kitty.conf, btop.theme, neovim.lua, ...), then reloads the apps upstream reloads live.
+# Left out: upstream's transitions and intro, and the setters that install extensions or rewrite
+# other apps' settings (VS Code, browser policy, GTK, Qt, keyboard backlight, boot splash).
+# An app follows only when its own config includes the generated file; nothing here edits configs.
+# Turn it off with `touch port/state/theme-sync-off` (current/theme then links to port/theme again).
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+export OMARCHY_PATH=$root PATH=$root/port/bin:$PATH
+theme=$(readlink -f -- "$root/port/theme")
+[[ -f $theme/colors.toml ]] || { echo "theme-sync: no colors.toml in $theme" >&2; exit 1; }
+
+# Upstream's paths are fixed under ~/.local/state (omarchy-theme-set-templates ignores XDG_STATE_HOME).
+current=$HOME/.local/state/omarchy/current
+next=$current/next-theme
+mkdir -p "$current"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
+flock 9
+
+if [[ -e $root/port/state/theme-sync-off ]]; then
+  # The port's earlier behaviour: current/theme is a plain link to the selected theme.
+  [[ -L $current/theme || ! -e $current/theme ]] || rm -rf -- "$current/theme"
+  ln -sfn -- "$root/port/theme" "$current/theme"
+  exit 0
+fi
+
+rm -rf -- "$next"
+mkdir -p "$next"
+cp -rL -- "$theme/." "$next/"
+omarchy-theme-set-templates
+# rm on a link removes only the link (the port's earlier layout), never the theme it points to.
+rm -rf -- "$current/theme"
+mv -T -- "$next" "$current/theme"
+printf '%s\n' "${theme##*/}" >"$current/theme.name"
+
+# As upstream's visible retint: kitty and btop reload their configs on a signal. Claude Code gets
+# the generated theme as ~/.claude/themes/omarchy.json (only if ~/.claude exists); picking it
+# there (/theme → custom:omarchy) is the user's choice.
+status=0
+# Icons (Appearance → Icons) are drawn in the theme's colours, once the user has picked a set.
+# shortcut: upstream draws Papercraft by default; the port waits for a pick (it relinks app icons).
+cmds=(omarchy-restart-terminal omarchy-restart-btop omarchy-theme-set-claude)
+[[ -f $current/icons.name ]] && cmds+=(omarchy-theme-set-icons)
+for cmd in "${cmds[@]}"; do
+  "$cmd" >/dev/null 2>&1 || { echo "theme-sync: $cmd failed" >&2; status=1; }
+done
+exit $status
