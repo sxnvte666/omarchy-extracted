@@ -27,7 +27,7 @@ revision `8351a1450`:
 Not ported: four Arch/systemd plugins the maintainer can't test (dropbox, fingerprint,
 local-models, tailscale; [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md) shows how to port
 them yourself; system-update is left out on purpose), and a few menu entries: Appearance →
-Branding, some Learn links, and Arch-only system entries (snapshots, hibernate, Tiny).
+Branding (left out on purpose), some Learn links, and Arch-only system entries (snapshots, hibernate, Tiny).
 Details in [`docs/TODO.md`](docs/TODO.md).
 
 ## What you get
@@ -245,6 +245,14 @@ background), right-click an app to pin or unpin it, and drag to reorder. In
 
 **Idle.** `idle.lock` in `port/session.json` is the number of seconds before the screen
 locks; `0` turns idle locking off.
+
+**Night light warmth.** The one setting this port adds to Omarchy (there is no menu entry for
+it). Omarchy's night light is always 4000 K; add this to `port/session.json` and restart the
+shell to choose your own (1000 to 5999 K, lower is warmer):
+
+```json
+"nightlight": { "temperature": 3500 }
+```
 
 **Theme.** Pick one under Menu → Appearance → Theme: a grid of theme previews (Noir and
 Pistachio Noir get a colour swatch). To make your own, copy a folder in

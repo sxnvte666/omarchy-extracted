@@ -138,7 +138,7 @@ Item {
     // titlebars can tell Neovim from the terminal it runs in.
     var command = root.terminalCommand(DesktopEntries.byId(id))
     if (command.length > 0) {
-      Util.execArgv(["kitty", "-e"].concat(command))
+      Util.execArgv(["omarchy-launch-tui"].concat(command))
       return
     }
     // Keep the .desktop suffix for ids such as org.telegram.desktop.

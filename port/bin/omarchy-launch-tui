@@ -40,7 +40,7 @@ fi
 # Emit OSC 2 inside the terminal instead of passing --title so initialTitle
 # stays the terminal's own name (used by Hyprland scroll/focus rules) and
 # Ghostty doesn't lock the title against runtime updates.
-# Gentoo port: xdg-terminal-exec (behind omarchy-launch-terminal) is not packaged for Gentoo,
-# so TUIs open in kitty, as the port's floating terminal does.
-exec setsid -f kitty --directory="$PWD" --class="$APP_ID" -e \
+# Gentoo port: upstream's omarchy-launch-terminal starts it through uwsm-app; the port runs the
+# default terminal through port/bin/xdg-terminal-exec (a stand-in) with setsid.
+exec setsid -f xdg-terminal-exec --dir="$PWD" --app-id="$APP_ID" -e \
   sh -c 'printf "\033]2;%s\007" "$1"; shift; exec "$@"' _ "$TITLE" "$@"

@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# omarchy:summary=Restart the hyprsunset service (used for blue light filtering/night light).
+
+# Gentoo port: upstream restarts it through uwsm-app (omarchy-restart-app). The port starts it
+# with setsid, waits until it answers, then has the shell's night light re-read its state, so a
+# later toggle uses this hyprsunset instead of starting a second one.
+pkill -u "$USER" -x hyprsunset
+timeout 3 bash -c 'while pgrep -u "$USER" -x hyprsunset >/dev/null; do sleep 0.1; done'
+setsid -f hyprsunset </dev/null >/dev/null 2>&1
+timeout 5 bash -c 'until hyprctl hyprsunset temperature 2>/dev/null | grep -q "[0-9]"; do sleep 0.2; done'
+omarchy-shell -q nightlight refresh

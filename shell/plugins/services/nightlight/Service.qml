@@ -11,7 +11,15 @@ Item {
 
   // Keep in sync with bin/omarchy-toggle-nightlight, which sets the same
   // temperatures for callers outside the shell (keybindings, menu, ssh).
-  readonly property int nightTemperature: 4000
+  // Gentoo port: the port's one custom setting. "nightlight": { "temperature": 3500 } in the shell
+  // config (port/session.json) sets the night temperature; without it, or outside 1000-5999 K
+  // (6000 K and up reads as off), upstream's 4000 K. The menu toggles through this service, so
+  // bin/omarchy-toggle-nightlight (not in port/bin) keeps 4000.
+  readonly property var nightlightConfig: shell && shell.shellConfig && shell.shellConfig.nightlight
+  readonly property int nightTemperature: {
+    var t = Number(nightlightConfig ? nightlightConfig.temperature : NaN)
+    return t >= 1000 && t < NightlightModel.IDENTITY_TEMPERATURE ? Math.round(t) : 4000
+  }
   readonly property int dayTemperature: 6500
 
   property bool stateLoaded: false

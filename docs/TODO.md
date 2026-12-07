@@ -143,17 +143,20 @@ Kept as upstream on purpose: right-click on the volume icon mutes speaker **and*
 (upstream's toggleAllMuted; not a bug).
 Ported and on: Reminder menu and reminders plugin (at/atd, installed by the user); Setup →
 Plugins, Defaults (Browser, Editor), Git, Config → Hyprland.
+Rule (user, 2026-12-07): the port is not "Omarchy plus". Its only custom setting is the night light
+temperature (`nightlight.temperature` in `port/session.json`, no UI entry); add others only when the
+user asks.
 Rule (user, 2026-12-07): the port never installs software. Menus list only installed programs;
 helpers that upstream lets install (default browser/editor, pkg-add-curated) refuse instead.
 **Ditched for good** (do not port, do not ask again): screensaver (toggle and System entry),
 Install, Remove, Update menus, system-update plugin; Setup → Security, Keyboard, Region,
-Network (DNS stays in the network panel), Defaults → Dictation.
-Left out by the port (no Gentoo equivalent): Setup → Defaults → Terminal (xdg-terminal-exec
-is not packaged for Gentoo), Config → Hyprsunset (night light is shell-driven) and XCompose
-(systemd restart).
+Network (DNS stays in the network panel), Defaults → Dictation; Appearance → Branding (user, 2026-12-07).
+Left out by the port (no Gentoo equivalent): Config → XCompose (systemd restart).
+Ported 2026-12-07 (user's request): Setup → Defaults → Terminal (with a `port/bin/xdg-terminal-exec`
+stand-in) and Config → Hyprsunset (schedule profiles; restart without UWSM).
 Agents panel ported 2026-12-07 (user's request; on here with Claude Code and Codex only).
 Not ported, and not planned on this machine (user, 2026-12-07: can't test, won't use): dropbox,
-fingerprint, local-models, tailscale. Other users can port them with docs/PORTING-PLUGINS.md. Appearance → Font, Icons, Windows → Window Opacity, Workspace Layout and Animations ported 2026-12-07 (user's go-ahead). Branding left out: it only changes the logo of Omarchy's About screen, which needs Omarchy's fastfetch config in /etc (a user's own fastfetch config wins anyway), and Set From Image needs ImageMagick; its Screensaver half is ditched.
+fingerprint, local-models, tailscale. Other users can port them with docs/PORTING-PLUGINS.md. Appearance → Font, Icons, Windows → Window Opacity, Workspace Layout and Animations ported 2026-12-07 (user's go-ahead). Branding is ditched (above): it only changes the logo of Omarchy's About screen, which needs Omarchy's fastfetch config in /etc (a user's own fastfetch config wins anyway), and Set From Image needs ImageMagick.
 
 ## Known limits (no action unless the user asks)
 

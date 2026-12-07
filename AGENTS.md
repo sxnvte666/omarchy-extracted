@@ -46,6 +46,9 @@ ported or suggested again.
   anything system-wide (PAM, services, `/etc`).
 - **Hardware the maintainer lacks is still ported** for other users, but stays disabled
   (`disabledPlugins` in the user's `port/session.json`; unported ones also in `port/session.default.json`) or hidden by its menu guard.
+- **No extras.** The port is Omarchy on Gentoo, not "Omarchy plus". Its one custom setting is
+  `nightlight.temperature` in `port/session.json` (no UI); don't add features or settings upstream
+  lacks unless the user asks.
 - Report honestly what was tested and where; never claim a live check that was not done.
 - Do not commit unless asked. Never `git clean` or reset.
 
@@ -85,7 +88,7 @@ ported or suggested again.
 - Pass `OMARCHY_PORT_CONFIG=<copy of session.json>` to test a plugin without enabling it
   in the real config.
 - Tests in `port/tests/`: `theme-test.sh`, `wallpaper-test.sh`, `paste-test.sh`,
-  `theme-sync-test.sh`, `reminder-test.sh`, `timedatectl-test.sh`, `camera-systemctl-test.sh`, `power-test.sh` (stub loginctl),
+  `theme-sync-test.sh`, `reminder-test.sh`, `timedatectl-test.sh`, `camera-systemctl-test.sh`, `terminal-test.sh`, `power-test.sh` (stub loginctl),
   `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
   `lock-check.sh` is manual and uses the real PAM stack.
 - Never trigger a real reboot, shutdown or suspend, a DNS change, or Bluetooth pairing
@@ -115,7 +118,8 @@ ported or suggested again.
   2 s marker that clipboard history treats as sensitive.
 - **No wtype, gum or xdg-terminal-exec on Gentoo**: paste goes through
   `port/bin/omarchy-paste-shortcut`, `port/bin/gum` covers the prompts the scripts use,
-  terminal programs open in Kitty.
+  terminal programs open in the default terminal (Setup → Defaults → Terminal, else Kitty)
+  through the `port/bin/xdg-terminal-exec` stand-in.
 - **Lua**: Gentoo's default `lua` is 5.1; `port/bin/lua` runs 5.4.
 - **systemctl**: `port/bin/systemctl` is a stand-in that answers only the camera scripts'
   `systemctl --user` calls, as OpenRC user services (`port/openrc/`). Don't extend it into a

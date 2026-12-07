@@ -21,4 +21,5 @@ CLAUDE.local.md
 # The user's own shell config and theme choice; a fresh clone starts from
 # port/session.default.json (Omarchy's defaults) and Tokyo Night (port/launch creates both)
 port/session.json
+port/session.json.bak*
 port/theme

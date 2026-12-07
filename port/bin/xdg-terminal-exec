@@ -1,0 +1,56 @@
+#!/bin/bash
+# Gentoo port: xdg-terminal-exec is not packaged for Gentoo. This stand-in answers only what the
+# port's launchers and the menu use (--app-id=, --title=, --dir=, -e, --print-id), with the
+# first installed terminal in ~/.config/xdg-terminals.list (written by omarchy-default-terminal),
+# else Kitty. A real xdg-terminal-exec on PATH wins.
+set -euo pipefail
+self=$(readlink -f -- "${BASH_SOURCE[0]}")
+while IFS= read -r candidate; do
+  [[ $(readlink -f -- "$candidate") == "$self" ]] || exec "$candidate" "$@"
+done < <(type -ap xdg-terminal-exec)
+
+id=kitty.desktop term=kitty
+list="${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list"
+if [[ -r $list ]]; then
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%%#*}
+    line=${line//[[:space:]]/}
+    case $line in
+      Alacritty.desktop) t=alacritty ;;
+      foot.desktop) t=foot ;;
+      com.mitchellh.ghostty.desktop) t=ghostty ;;
+      kitty.desktop) t=kitty ;;
+      *) continue ;;
+    esac
+    if type -P "$t" >/dev/null; then id=$line term=$t; break; fi
+  done <"$list"
+fi
+
+app_id="" title="" dir=""
+while (( $# )); do
+  case $1 in
+    --print-id) echo "$id"; exit 0 ;;
+    --app-id=*) app_id=${1#*=} ;;
+    --title=*) title=${1#*=} ;;
+    --dir=*) dir=${1#*=} ;;
+    -e | --) shift; break ;;
+    -*) echo "xdg-terminal-exec (Gentoo port): unsupported option $1" >&2; exit 2 ;;
+    *) break ;;
+  esac
+  shift
+done
+
+args=()
+case $term in
+  kitty) [[ -z $app_id ]] || args+=(--class="$app_id"); [[ -z $dir ]] || args+=(--directory="$dir") ;;
+  foot) [[ -z $app_id ]] || args+=(--app-id="$app_id"); [[ -z $dir ]] || args+=(--working-directory="$dir") ;;
+  alacritty | ghostty) [[ -z $app_id ]] || args+=(--class="$app_id"); [[ -z $dir ]] || args+=(--working-directory="$dir") ;;
+esac
+[[ -z $title ]] || args+=(--title="$title")
+if (( $# )); then
+  case $term in
+    kitty | foot) args+=("$@") ;;
+    alacritty | ghostty) args+=(-e "$@") ;;
+  esac
+fi
+exec "$term" "${args[@]}"
