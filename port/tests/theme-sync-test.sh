@@ -13,11 +13,16 @@ cp -a "$root/port/bin" "$root/port/theme-sync" "$tmp/repo/port/"
 ln -s ../themes/nord "$tmp/repo/port/theme"
 printf '#!/bin/sh\necho "$*" >>"%s/signals"\n' "$tmp" >"$tmp/bin/pkill"
 chmod +x "$tmp/bin/pkill"
+unset T3CODE_HOME
 export HOME=$tmp/home XDG_RUNTIME_DIR=$tmp PATH=$tmp/bin:$PATH
 current=$HOME/.local/state/omarchy/current
 ln -s "$tmp/repo/port/theme" "$current/theme"
 
-"$tmp/repo/port/theme-sync" || fail "sync"
+mkdir -p "$HOME/.t3/userdata"
+# theme-sync must release its lock before the T3 Code helper takes it, or both wait forever.
+timeout 60 "$tmp/repo/port/theme-sync" || fail "sync"
+bg=$(sed -nE 's/^background *= *"(#[0-9a-fA-F]{6})".*/\1/p' "$root/themes/nord/colors.toml")
+[[ $(jq -r .canvas "$HOME/.t3/userdata/themes/omarchy.json") == "$bg" ]] || fail "T3 Code theme"
 [[ -d $current/theme && ! -L $current/theme ]] || fail "current/theme is not a generated folder"
 [[ $(<"$current/theme.name") == nord ]] || fail "theme.name"
 [[ -e $current/next-theme ]] && fail "staging folder left behind"

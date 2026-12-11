@@ -8,4 +8,6 @@ if [[ -z $cmd || $cmd == */* || ! -x $root/port/bin/$cmd ]]; then
   exit 2
 fi
 export OMARCHY_PATH=$root PATH=$root/port/bin:$PATH
+# Helpers that read the shell config (omarchy-dock, omarchy-bar) must see the real profile's.
+export OMARCHY_PORT_CONFIG="${OMARCHY_PORT_CONFIG:-$root/port/session.json}"
 exec "$root/port/bin/$cmd" "${@:2}"

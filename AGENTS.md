@@ -75,7 +75,7 @@ ported or suggested again.
 | `port/try-nested` | Nested Hyprland window on a private D-Bus, running the standalone profile |
 | `port/tests/` | Focused tests |
 | `port/menu-user.jsonc` | Optional personal menu entries merged over `port/menu.jsonc` by id (gitignored) |
-| `applications/` | Upstream desktop entry the default-editor setting installs (run through `port/run`) |
+| `applications/` | Upstream desktop entries: the editor (installed by the default-editor setting), Terminal and Browser (installed by `port/dock-entries` on first launch) |
 | `themes/` | Upstream themes plus `noir` and `pistachio-noir` |
 | `backgrounds/` | Git submodule: Omarchy's theme wallpapers (omacom/omarchy-themes-backgrounds). Keep it untouched; `port/backgrounds-convert` writes JPEG copies to `~/.cache/omarchy/backgrounds/` for Qt builds without WebP |
 
@@ -89,7 +89,7 @@ ported or suggested again.
   in the real config.
 - Tests in `port/tests/`: `theme-test.sh`, `wallpaper-test.sh`, `paste-test.sh`,
   `theme-sync-test.sh`, `reminder-test.sh`, `timedatectl-test.sh`, `camera-systemctl-test.sh`, `terminal-test.sh`, `power-test.sh` (stub loginctl),
-  `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
+  `launch-test.sh`, `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
   `lock-check.sh` is manual and uses the real PAM stack.
 - Never trigger a real reboot, shutdown or suspend, a DNS change, or Bluetooth pairing
   without the user. `pam_faillock` may lock the account after 3 wrong passwords: never

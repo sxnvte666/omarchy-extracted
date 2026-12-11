@@ -1,0 +1,4 @@
+#!/bin/bash
+# Gentoo port: upstream finds the default terminal itself and starts it through uwsm-app; here the
+# xdg-terminal-exec stand-in does both. As upstream, it opens in the active terminal's folder.
+exec xdg-terminal-exec --dir="$(omarchy-cmd-terminal-cwd)" "$@"

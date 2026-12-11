@@ -150,13 +150,21 @@ Rule (user, 2026-12-07): the port never installs software. Menus list only insta
 helpers that upstream lets install (default browser/editor, pkg-add-curated) refuse instead.
 **Ditched for good** (do not port, do not ask again): screensaver (toggle and System entry),
 Install, Remove, Update menus, system-update plugin; Setup → Security, Keyboard, Region,
-Network (DNS stays in the network panel), Defaults → Dictation; Appearance → Branding (user, 2026-12-07).
+Network (DNS stays in the network panel), Defaults → Dictation; Appearance → Branding (user, 2026-12-07);
+the remaining Learn links: Omarchy manual, Hyprland wiki, Community, Herdr (user, 2026-12-09).
 Left out by the port (no Gentoo equivalent): Config → XCompose (systemd restart).
 Ported 2026-12-07 (user's request): Setup → Defaults → Terminal (with a `port/bin/xdg-terminal-exec`
 stand-in) and Config → Hyprsunset (schedule profiles; restart without UWSM).
 Agents panel ported 2026-12-07 (user's request; on here with Claude Code and Codex only).
 Not ported, and not planned on this machine (user, 2026-12-07: can't test, won't use): dropbox,
 fingerprint, local-models, tailscale. Other users can port them with docs/PORTING-PLUGINS.md. Appearance → Font, Icons, Windows → Window Opacity, Workspace Layout and Animations ported 2026-12-07 (user's go-ahead). Branding is ditched (above): it only changes the logo of Omarchy's About screen, which needs Omarchy's fastfetch config in /etc (a user's own fastfetch config wins anyway), and Set From Image needs ImageMagick.
+
+Ported 2026-12-09 (user's request): minimize to the dock, Terminal and Browser dock launchers (first launch
+only: an existing dock never gets them), T3 Code theme sync.
+Added 2026-12-11 (user's request, not in upstream): a separator in the dock between pinned apps and the rest.
+Later (user, 2026-12-09): user themes in `~/.config/omarchy/themes`. The theme picker lists them, but
+`port/theme-set` refuses them and the picker's delete calls `omarchy-theme-remove`, which is not in `port/bin`.
+Keep upstream's deny list (`INSTALLED_THEME_DENIED`, `*.lua`) when porting.
 
 ## Known limits (no action unless the user asks)
 

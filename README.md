@@ -143,6 +143,7 @@ hl.bind("SUPER + SHIFT + L",    hl.dsp.exec_cmd(ipc .. "call lock lock"), { desc
 hl.bind("SUPER + CTRL + SPACE", hl.dsp.exec_cmd(ipc .. [[call shell summon omarchy.image-picker '{"source":"backgrounds"}']]), { description = "Wallpaper switcher" })
 hl.bind("PRINT",                hl.dsp.exec_cmd(root .. "/port/run omarchy-capture-screenshot"), { description = "Screenshot" })
 hl.bind("ALT + PRINT",          hl.dsp.exec_cmd(root .. "/port/run omarchy-capture-screenrecording --stop-recording || " .. ipc .. [[call shell summon omarchy.menu '{"menu":"trigger.capture.screenrecord"}']]), { description = "Record screen, or stop" })
+hl.bind("SUPER + M",            hl.dsp.exec_cmd(root .. "/port/run omarchy-hyprland-window-minimize"), { description = "Minimize window to the dock" })
 
 -- Optional: keep monitor panel changes across Hyprland restarts (load after your monitor rules)
 pcall(dofile, root .. "/port/hypr/monitor-settings.lua")

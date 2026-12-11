@@ -1,0 +1,14 @@
+#!/bin/bash
+# Gentoo port: upstream's omarchy-refresh-applications, only for the Terminal and Browser launchers
+# the default dock pins. port/launch runs it when it creates a new shell config.
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+mkdir -p "$data/applications" "$data/icons/hicolor/512x512/apps"
+for name in omarchy-terminal omarchy-browser; do
+  # port/bin is not on the session PATH, so the entries go through port/run. Without MimeType the
+  # Browser launcher never becomes the system's link handler.
+  sed -e "s|^Exec=|Exec=\"$root/port/run\" |" -e '/^MimeType=/d' \
+    "$root/applications/$name.desktop" >"$data/applications/$name.desktop"
+  cp "$root/applications/icons/$name.png" "$data/icons/hicolor/512x512/apps/"
+done

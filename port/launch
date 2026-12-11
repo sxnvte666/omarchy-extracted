@@ -6,7 +6,11 @@ if (( $# == 1 )) && [[ $1 == "--standalone" ]]; then
   export OMARCHY_PORT_CONFIG="${OMARCHY_PORT_CONFIG:-$OMARCHY_PATH/port/session.json}"
   # Gentoo port: a fresh clone starts from Omarchy's defaults (port/session.default.json, minus the
   # plugins the port does not run and the screensaver); the user's own config is not in Git.
-  [[ -e $OMARCHY_PORT_CONFIG ]] || cp "$OMARCHY_PATH/port/session.default.json" "$OMARCHY_PORT_CONFIG"
+  if [[ ! -e $OMARCHY_PORT_CONFIG ]]; then
+    cp "$OMARCHY_PATH/port/session.default.json" "$OMARCHY_PORT_CONFIG"
+    # The default dock pins Omarchy's Terminal and Browser launchers; without them a new dock is empty.
+    "$OMARCHY_PATH/port/dock-entries" || true
+  fi
 elif (( $# > 0 )); then
   printf 'Usage: %s [--standalone]\n' "$0" >&2
   exit 2

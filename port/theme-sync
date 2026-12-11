@@ -36,14 +36,17 @@ omarchy-theme-set-templates
 rm -rf -- "$current/theme"
 mv -T -- "$next" "$current/theme"
 printf '%s\n' "${theme##*/}" >"$current/theme.name"
+# As upstream, released before the app helpers run: omarchy-theme-set-t3code takes this lock itself.
+exec 9>&-
 
 # As upstream's visible retint: kitty and btop reload their configs on a signal. Claude Code gets
 # the generated theme as ~/.claude/themes/omarchy.json (only if ~/.claude exists); picking it
-# there (/theme → custom:omarchy) is the user's choice.
+# there (/theme → custom:omarchy) is the user's choice. T3 Code gets ~/.t3/userdata/themes/omarchy.json
+# the same way (only if ~/.t3/userdata exists).
 status=0
 # Icons (Appearance → Icons) are drawn in the theme's colours, once the user has picked a set.
 # shortcut: upstream draws Papercraft by default; the port waits for a pick (it relinks app icons).
-cmds=(omarchy-restart-terminal omarchy-restart-btop omarchy-theme-set-claude)
+cmds=(omarchy-restart-terminal omarchy-restart-btop omarchy-theme-set-claude omarchy-theme-set-t3code)
 [[ -f $current/icons.name ]] && cmds+=(omarchy-theme-set-icons)
 for cmd in "${cmds[@]}"; do
   "$cmd" >/dev/null 2>&1 || { echo "theme-sync: $cmd failed" >&2; status=1; }

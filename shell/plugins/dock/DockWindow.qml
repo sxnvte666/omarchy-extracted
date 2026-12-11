@@ -781,6 +781,20 @@ PanelWindow {
       else window.dock.activate(appSlot.modelData)
     }
 
+    // Gentoo port: the separator between pinned apps and the rest. It sits in the gap between two
+    // icons, so the slots keep the size drags count in, and steps out of the way of a drag.
+    Rectangle {
+      readonly property int thickness: Math.max(1, Style.normalBorderWidth)
+      readonly property int length: window.iconSize
+
+      visible: !!window.dock && window.dock.separatorIndex === appSlot.index && !window.dragging && window.insertIndex < 0
+      width: window.vertical ? length : thickness
+      height: window.vertical ? thickness : length
+      x: window.vertical ? window.leftInset + Math.round((window.slotSize - width) / 2) : -Math.round(width / 2)
+      y: window.vertical ? -Math.round(height / 2) : window.topInset + Math.round((window.slotSize - height) / 2)
+      color: Util.alpha(Commons.Color.bar.text, 0.45)
+    }
+
     // Apps are drawn in full, running or not, and one that is starting pulses.
     AppIcon {
       x: window.leftInset + window.iconInset

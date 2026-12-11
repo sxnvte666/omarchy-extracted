@@ -117,6 +117,15 @@ Item {
     return DockModel.orderItems(DockModel.buildItems(pinned, windows), root.order)
   }
 
+  // Gentoo port: the first slot after the last pinned app, where the dock draws a separator (the
+  // user's addition; upstream has none). -1 without a pinned app or without anything after it.
+  readonly property int separatorIndex: {
+    for (var i = root.items.length - 1; i >= 0; i--) {
+      if (root.items[i].pinned) return i < root.items.length - 1 ? i + 1 : -1
+    }
+    return -1
+  }
+
   readonly property var itemsByKey: {
     var byKey = {}
     for (var i = 0; i < root.items.length; i++) byKey[root.items[i].key] = root.items[i]

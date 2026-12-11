@@ -170,3 +170,22 @@ CLAUDE.md is now public and generic (imports AGENTS.md, adds live-desktop and Cl
   toggle (IPC, `--pid` of the nested shell) applied 3500 K in the nested Hyprland and status reported
   `{"enabled":true,"temperature":3500}`; the live desktop stayed at 6500 K. The fallback (no key or out
   of range → 4000 K) was not run; the live shell picks up the edited QML at its next restart.
+
+## Minimize, dock launchers, T3 Code theme (2026-12-09)
+
+- Nested Hyprland (headless output, scratch repo copy and `HOME`, stubbed notifications): a first launch
+  installed the Terminal and Browser launchers and the dock showed both; the Terminal entry opened Kitty,
+  the Browser entry passed its URL to a stand-in browser. The Agent launcher is not shipped: with the default
+  config `omarchy-agent --pick` fails (agents panel off).
+- Same session: `port/run omarchy-hyprland-window-minimize` moved the window to `special:minimized`; turning the
+  dock off brought it back, and minimizing then did nothing. `port/run` now sets `OMARCHY_PORT_CONFIG`; before,
+  helpers started from key bindings read `port/shell.json`.
+- `theme-sync-test.sh` covers the T3 Code file (nord's background) and that `port/theme-sync` releases its lock
+  first (the T3 Code helper takes the same lock). New `launch-test.sh`: first launch, existing config, `port/run`.
+- Not checked: clicking a minimized window in the dock, minimize on the live desktop, T3 Code using the theme.
+
+## Dock separator (2026-12-11)
+
+- Nested Hyprland (headless output, scratch repo copy and `HOME`): three pinned apps alone show no separator;
+  with two minimized unpinned apps the line sits between the groups, on a bottom and a left dock. No dock errors
+  in the shell log. Not checked: hiding it during a drag, the live desktop.
