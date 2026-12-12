@@ -40,7 +40,7 @@ Details in [`docs/TODO.md`](docs/TODO.md).
 | **Session** | Lock screen (PAM), idle lock, lock before suspend, polkit agent, power menu through elogind |
 | **Capture** | Screenshots ([omasnap](https://github.com/omacom/omasnap)), screen recording (with desktop/mic audio, optional webcam), OCR, colour picker, QR |
 | **Tools** | Reminders, network and disk speed tests, night light, keybinding viewer, default browser/editor, git setup |
-| **Plugins** | `omarchy plugin add/enable/disable/update/remove`, the upstream plugin system |
+| **Commands** | Omarchy's `omarchy` command center for everything ported (`omarchy commands`), the upstream plugin system (`omarchy plugin add/enable/disable/update/remove`) and `omarchy-shell` |
 
 Ported for other hardware but off by default: battery and power profiles, Wi-Fi QR code,
 Shure MV7+ microphone, world clock (elsewhen), laptop display/touchpad/touchscreen
@@ -195,11 +195,11 @@ Theme sync's files are in `~/.local/state/omarchy`; remove the includes you adde
 |---|---|
 | Menu | Super+Alt+Space, or the Gentoo logo on the bar |
 | Themes | Menu → Appearance → Theme, or `omarchy theme set <name>` (`omarchy theme list`) |
-| Wallpaper | Super+Ctrl+Space, Menu → Appearance → Wallpaper, or `port/wallpaper-set <image>` |
+| Wallpaper | Super+Ctrl+Space, Menu → Appearance → Wallpaper, or `omarchy theme bg set <image>` (PNG or JPEG) |
 | Plugins | Menu → Setup → Plugins, or `omarchy plugin ...` |
 | Commands | `omarchy commands` lists every Omarchy command this port has, e.g. `omarchy theme set "Tokyo Night"`; `omarchy <group> --help` |
 | Shell config | `port/session.json` (bar layout, dock pins, idle timeout, disabled plugins) |
-| Talk to the shell | `port/omarchy-ipc apps \| menu \| clipboard \| ping \| call <target> <method> [args]`, or `omarchy-shell <target> <method> [args]` |
+| Talk to the shell | `omarchy shell <target> <method> [args]` (or `omarchy-shell ...`), and the shortcuts `port/omarchy-ipc apps \| menu \| clipboard \| ping` |
 
 Notifications and clipboard history stay inside the clone, in `port/state/` (not in Git).
 
