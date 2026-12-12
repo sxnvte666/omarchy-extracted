@@ -30,7 +30,7 @@ Shell palette selection is available through the menu or `port/theme-set`. The s
 
 Noir and Pistachio Noir, ported from the user's Pistachio Shell (`src/Theme.qml`; the kitty palettes match it), are selectable under Appearance → Theme and with `port/theme-set`. In a nested session both applied live, the bar, menu and a notification stayed legible, and a selection persisted across a restart. Only colours.toml is provided; menu borders follow the Omarchy defaults (foreground) rather than Pistachio's outline tone. Matching wallpapers are not switched automatically.
 
-`port/omarchy-ipc` wraps `bin/omarchy-shell` with apps, menu, clipboard and ping shortcuts plus `call <target> <method> [args...]`. Against the nested shell it opened the menu, passed a JSON argument containing spaces, and reported unknown targets/methods, a missing display and a host display without this shell as errors.
+`port/omarchy-ipc` wraps `bin/omarchy-shell` with apps, menu, clipboard and ping shortcuts plus `call <target> <method> [args...]`. Against the nested shell it opened the menu, passed a JSON argument containing spaces, and reported unknown targets/methods, a missing display and a host display without this shell as errors. Linked as `omarchy-shell` it execs upstream's `bin/omarchy-shell` unchanged (audited 2026-12-12: socat, qs, md5sum; the systemd1/`/etc/omarchy.conf` branch needs `OMARCHY_PATH` = `/usr/share/omarchy`, never true here). `port/tests/omarchy-shell-test.sh` (stub shell socket, stub qs, scratch `XDG_RUNTIME_DIR`): socket name as `shell.qml` builds it, forwarded requests, `toggle` default `{}`, `-q` silent with no shell, "not running" without. Live: `omarchy-shell shell ping` from a plain terminal answered `ok`.
 
 The bar menu button uses the Gentoo Nerd Font glyph; it rendered in the nested session.
 
@@ -183,6 +183,21 @@ CLAUDE.md is now public and generic (imports AGENTS.md, adds live-desktop and Cl
 - `theme-sync-test.sh` covers the T3 Code file (nord's background) and that `port/theme-sync` releases its lock
   first (the T3 Code helper takes the same lock). New `launch-test.sh`: first launch, existing config, `port/run`.
 - Not checked: clicking a minimized window in the dock, minimize on the live desktop, T3 Code using the theme.
+
+## omarchy-shell command and install.sh (2026-12-12)
+
+- `omarchy-shell`: see the IPC line above. `~/.local/bin/omarchy-shell` linked on the maintainer's desktop
+  (in their rollback notes); `omarchy-shell shell ping` from a plain terminal answered `ok`.
+- `port/hypr/shell.lua`: loaded in a bare nested Hyprland (headless backend) after a config with its own
+  Super+Space: no config errors, root found through `debug.getinfo`, all eight binds and
+  `allow_session_lock_restore` set; the duplicate Super+Space is registered twice. Not checked there: the
+  `hyprland.start` hook (a reload does not fire it), the keys pressed.
+- `install.sh`: **only ever dry-run**, with scratch `HOME`/`XDG_*`: from a clone and piped (`bash < install.sh`,
+  `cat install.sh | bash`), fresh and existing-install homes; file listings of scratch and repo unchanged.
+  `port/tests/install-dryrun-test.sh` covers the same plus a manual install, a foreign `--dir`, a non-Lua config,
+  an old Hyprland and a running mako, with stub pgrep, busctl, rc-update and Hyprland. **`--apply` was never run**:
+  cloning, `backgrounds-convert`, `theme-set`, the links and the appended line are untested by the installer.
+  Not shellcheck-checked (shellcheck not installed); `bash -n` only. The curl URL works only once pushed.
 
 ## Dock separator (2026-12-11)
 

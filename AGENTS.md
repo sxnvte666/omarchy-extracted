@@ -58,6 +58,7 @@ ported or suggested again.
 |---|---|
 | `shell/` | The Quickshell config (upstream QML, a few `Gentoo port:` edits) |
 | `port/bin/` | Commands the shell can run |
+| `install.sh` | Installer for README's steps; dry run unless `--apply`. **Agents only dry-run it**, with a scratch `HOME` |
 | `port/launch` | Starts the shell; `--standalone` is the real profile. Supervises the lock-before-suspend monitor |
 | `port/session.json` | The user's standalone profile config: bar layout, dock pins, idle, `disabledPlugins`. Gitignored; the shell rewrites it |
 | `port/session.default.json` | Omarchy's default config (`config/omarchy/shell.json`) with the unported plugins disabled and no screensaver; `port/launch` copies it to `session.json` on first launch. Disable new hardware-only or unported plugins here |
@@ -66,10 +67,10 @@ ported or suggested again.
 | `port/theme`, `port/background` | Links to the selected theme and wallpaper (`port/theme-set`, `port/wallpaper-set`) |
 | `port/theme-sync` | Renders upstream's app theme templates into `~/.local/state/omarchy/current/theme` on every theme switch (off: `port/state/theme-sync-off`). Never edits app configs |
 | `port/state/` | Private notification, clipboard and stay-awake state (gitignored). Never read or log clipboard contents |
-| `port/omarchy-ipc` | IPC helper: `apps`, `menu`, `clipboard`, `ping`, `call <target> <method> [args]` |
+| `port/omarchy-ipc` | IPC helper: `apps`, `menu`, `clipboard`, `ping`, `call <target> <method> [args]`. Linked as `omarchy-shell`, it is upstream's `omarchy-shell` command unchanged |
 | `port/run` | Runs one `port/bin` command with the port's environment (for Hyprland bindings) |
 | `port/omarchy` | `omarchy plugin ...` only; refuses unported plugins and says why |
-| `port/hypr/` | Lua snippets users load from their own Hyprland config (monitor settings, menu toggles incl. window opacity and animations, workspace layouts, webcam overlay) |
+| `port/hypr/` | Lua snippets users load from their own Hyprland config (`shell.lua`: start, keys and the others; monitor settings, menu toggles incl. window opacity and animations, workspace layouts, webcam overlay) |
 | `icons/` | Upstream icon sets for Appearance → Icons |
 | `port/openrc/` | OpenRC user-service scripts for the camera relay and watchdog |
 | `port/try-nested` | Nested Hyprland window on a private D-Bus, running the standalone profile |
@@ -89,7 +90,7 @@ ported or suggested again.
   in the real config.
 - Tests in `port/tests/`: `theme-test.sh`, `wallpaper-test.sh`, `paste-test.sh`,
   `theme-sync-test.sh`, `reminder-test.sh`, `timedatectl-test.sh`, `camera-systemctl-test.sh`, `terminal-test.sh`, `power-test.sh` (stub loginctl),
-  `launch-test.sh`, `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
+  `launch-test.sh`, `omarchy-shell-test.sh`, `install-dryrun-test.sh`, `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
   `lock-check.sh` is manual and uses the real PAM stack.
 - Never trigger a real reboot, shutdown or suspend, a DNS change, or Bluetooth pairing
   without the user. `pam_faillock` may lock the account after 3 wrong passwords: never

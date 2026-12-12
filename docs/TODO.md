@@ -162,6 +162,8 @@ fingerprint, local-models, tailscale. Other users can port them with docs/PORTIN
 Ported 2026-12-09 (user's request): minimize to the dock, Terminal and Browser dock launchers (first launch
 only: an existing dock never gets them), T3 Code theme sync.
 Added 2026-12-11 (user's request, not in upstream): a separator in the dock between pinned apps and the rest.
+Added 2026-12-12 (user's request): `omarchy-shell` on PATH (port/omarchy-ipc linked under that name) and `install.sh`
+(not in upstream; dry run unless `--apply`) with `port/hypr/shell.lua`.
 Later (user, 2026-12-09): user themes in `~/.config/omarchy/themes`. The theme picker lists them, but
 `port/theme-set` refuses them and the picker's delete calls `omarchy-theme-remove`, which is not in `port/bin`.
 Keep upstream's deny list (`INSTALLED_THEME_DENIED`, `*.lua`) when porting.

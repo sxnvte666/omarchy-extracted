@@ -5,6 +5,8 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd -P)
 export OMARCHY_PATH=$root
+# Gentoo port: linked as omarchy-shell, it is upstream's command verbatim (plugins document it).
+[[ ${0##*/} == omarchy-shell ]] && exec "$root/bin/omarchy-shell" "$@"
 
 usage() {
   cat <<USAGE
