@@ -1,4 +1,8 @@
 #!/bin/bash
+# omarchy:summary=Returns true if all of the named packages are installed on the system (or false if any of them are missing).
+# omarchy:args=<packages...>
+# omarchy:hidden=true
+# Gentoo port: hidden from `omarchy commands`, as nothing of it is ported.
 # Gentoo port: upstream asks pacman whether an Omarchy package is installed. There are no Omarchy
 # packages here, so the answer is always no; callers then look for the command itself.
 exit 1

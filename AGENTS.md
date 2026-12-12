@@ -69,7 +69,7 @@ ported or suggested again.
 | `port/state/` | Private notification, clipboard and stay-awake state (gitignored). Never read or log clipboard contents |
 | `port/omarchy-ipc` | IPC helper: `apps`, `menu`, `clipboard`, `ping`, `call <target> <method> [args]`. Linked as `omarchy-shell`, it is upstream's `omarchy-shell` command unchanged |
 | `port/run` | Runs one `port/bin` command with the port's environment (for Hyprland bindings) |
-| `port/omarchy` | `omarchy plugin ...` only; refuses unported plugins and says why |
+| `port/omarchy` | The `omarchy` command: upstream's dispatcher (`port/bin/omarchy` → `bin/omarchy`) over `port/bin` only, so `omarchy <group> <command>` reaches only audited helpers. Refuses unported plugins and says why. A ported copy in `port/bin` keeps upstream's `# omarchy:` header lines (`omarchy commands --check` must pass) |
 | `port/hypr/` | Lua snippets users load from their own Hyprland config (`shell.lua`: start, keys and the others; monitor settings, menu toggles incl. window opacity and animations, workspace layouts, webcam overlay) |
 | `icons/` | Upstream icon sets for Appearance → Icons |
 | `port/openrc/` | OpenRC user-service scripts for the camera relay and watchdog |
@@ -90,7 +90,7 @@ ported or suggested again.
   in the real config.
 - Tests in `port/tests/`: `theme-test.sh`, `wallpaper-test.sh`, `paste-test.sh`,
   `theme-sync-test.sh`, `reminder-test.sh`, `timedatectl-test.sh`, `camera-systemctl-test.sh`, `terminal-test.sh`, `power-test.sh` (stub loginctl),
-  `launch-test.sh`, `omarchy-shell-test.sh`, `install-dryrun-test.sh`, `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
+  `launch-test.sh`, `omarchy-test.sh`, `omarchy-shell-test.sh`, `install-dryrun-test.sh`, `idle-test.sh`, `lock-crash-test.sh` (needs no other Quickshell running).
   `lock-check.sh` is manual and uses the real PAM stack.
 - Never trigger a real reboot, shutdown or suspend, a DNS change, or Bluetooth pairing
   without the user. `pam_faillock` may lock the account after 3 wrong passwords: never

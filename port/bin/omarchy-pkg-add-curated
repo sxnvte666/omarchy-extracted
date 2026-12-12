@@ -1,4 +1,7 @@
 #!/bin/bash
+# omarchy:summary=Install packages, without a password for the apps Omarchy curates
+# omarchy:args=<packages...>
+# omarchy:hidden=true
 # Gentoo port: no pacman. Succeeds when the package's command is already there (only
 # omarchy-setup-git calls this for github-cli; omarchy-install-ai-cli for AI agent CLIs); otherwise fails.
 case ${1:-} in

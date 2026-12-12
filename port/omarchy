@@ -1,21 +1,17 @@
 #!/bin/bash
-# Gentoo port of the `omarchy` command, limited to `omarchy plugin ...`:
-# the other upstream subcommands assume Arch, pacman, systemd or UWSM.
+# Gentoo port of the `omarchy` command: upstream's dispatcher (port/bin/omarchy, a link to
+# bin/omarchy), routing `omarchy <group> <command>` only to the audited helpers in port/bin.
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd -P)
-usage() { echo "Usage: omarchy plugin <add|enable|disable|list|remove|update|validate|catalog|clone> [args...]" >&2; exit 2; }
-[[ ${1:-} == plugin ]] || usage
-sub=${2:-list}
-case $sub in
-  add|catalog|clone|disable|enable|list|remove|update|validate) ;;
-  *) usage ;;
-esac
-shift $(( $# >= 2 ? 2 : 1 ))
+export OMARCHY_PATH=$root PATH=$root/port/bin:$PATH
+# Helpers that read the shell config (omarchy-bar, omarchy-dock) must see the real profile's.
+export OMARCHY_PORT_CONFIG="${OMARCHY_PORT_CONFIG:-$root/port/session.json}"
 
 # Built-in plugins that are off by default are opt-in with `omarchy plugin enable omarchy.<name>`.
 # These are refused (audited 2026-12-06 and 2026-12-07, see docs/PORT-STATUS.md).
-if [[ $sub == enable ]]; then
-  for arg in "$@"; do
+# port/bin/omarchy-plugin-enable (menu, plugin add/clone) comes here too.
+if [[ ${1:-} == plugin && ${2:-} == enable ]]; then
+  for arg in "${@:3}"; do
     [[ $arg == -* ]] && continue
     reason=""
     case $arg in
@@ -25,7 +21,8 @@ if [[ $sub == enable ]]; then
     [[ -z $reason ]] || { echo "omarchy: not enabling $arg: $reason" >&2; exit 1; }
     break
   done
+  exec "$root/bin/omarchy-plugin-enable" "${@:3}"
 fi
 
-export OMARCHY_PATH=$root PATH=$root/port/bin:$PATH
-exec "$root/bin/omarchy-plugin-$sub" "$@"
+# Only port/bin: upstream also looks in /usr/bin, where nothing of this port lives.
+OMARCHY_SYSTEM_BIN_DIR="" exec "$root/port/bin/omarchy" "$@"

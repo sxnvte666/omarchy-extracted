@@ -45,7 +45,7 @@ Workspace switcher: clicks and scrolling dispatched `o.workspaces.focus(...)`, a
 
 Live switch: the user's Hyprland config was changed (backups `*.bak-omarchy-20261206232007`) and the Omarchy shell replaced Pistachio in the running session, started through Hyprland's exec. It owns org.freedesktop.Notifications, registered the polkit agent, holds the lock-before-suspend inhibitor, and the bar rendered on the monitor. Idle correctly paused for a browser video wake lock. The new keybindings are registered (`hyprctl binds`); pressing them was left to the user. Login from a fresh boot was not tested.
 
-Plugin CLI: the registry reads `~/.config/omarchy/plugins` again (upstream; `port/plugins` was empty and is removed). `port/omarchy` exposes only `omarchy plugin ...` with the upstream omarchy-plugin-* scripts unchanged; `port/bin/gum` stands in for the prompts. In a nested session, `omarchy plugin add file://<local test repo> --enable` (interactive) cloned, validated, enabled and rendered a test widget, and `omarchy plugin remove` deleted and unloaded it. The example third-party plugin from the Omarchy site was not installed.
+Plugin CLI: the registry reads `~/.config/omarchy/plugins` again (upstream; `port/plugins` was empty and is removed). `port/omarchy` exposed only `omarchy plugin ...` until 2026-12-12 (now upstream's whole dispatcher over `port/bin`, below), with the upstream omarchy-plugin-* scripts unchanged; `port/bin/gum` stands in for the prompts. In a nested session, `omarchy plugin add file://<local test repo> --enable` (interactive) cloned, validated, enabled and rendered a test widget, and `omarchy plugin remove` deleted and unloaded it. The example third-party plugin from the Omarchy site was not installed.
 
 Capture, About, emojis, microphone, plugin opt-in (live session):
 - Screen recording (`port/bin/omarchy-capture-screenrecording`, upstream with xdg-open instead of omaview/omacut in its notification): a 3 s full-screen recording produced a 1920x1080 H.264 file, and one with desktop audio had video and audio streams and left no PipeWire modules loaded. Test files deleted. Region selection (slurp), microphone audio, Text (OCR) and Color were not exercised.
@@ -198,6 +198,17 @@ CLAUDE.md is now public and generic (imports AGENTS.md, adds live-desktop and Cl
   an old Hyprland and a running mako, with stub pgrep, busctl, rc-update and Hyprland. **`--apply` was never run**:
   cloning, `backgrounds-convert`, `theme-set`, the links and the appended line are untested by the installer.
   Not shellcheck-checked (shellcheck not installed); `bash -n` only. The curl URL works only once pushed.
+
+## `omarchy` command center (2026-12-12)
+
+- `port/omarchy` runs upstream's `bin/omarchy` unchanged (linked as `port/bin/omarchy`) over `port/bin` only.
+  Upstream header lines copied into 10 ported copies, one added to the port-only `omarchy-paste-shortcut`;
+  `omarchy commands --check` passes (185 commands). `port/tests/omarchy-test.sh` (scratch repo, stub
+  `port/theme-set` and notifications): `theme set "Tokyo Night"` and `tokyo-night` both reach `tokyo-night`,
+  group help, refusal from `port/omarchy` and from the shell's PATH (with the menu notification), enable of a
+  ported plugin, unknown command exits 127. Live, read-only: `omarchy theme --help`, `theme list`,
+  `plugin --help`, `commands --check`; one refused `plugin enable omarchy.tailscale` from the shell's PATH sent a
+  real "Plugin not enabled" notification (unstubbed by mistake). No live theme switch was done.
 
 ## Dock separator (2026-12-11)
 

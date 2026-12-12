@@ -159,8 +159,10 @@ last, it comes after your monitor rules and look settings, as those files need. 
 config binds too runs both: remove one. For other keys, copy what you need from the file into your
 config instead of loading it.
 
-**7. Optional: the `omarchy` and `omarchy-shell` commands for plugins.** `omarchy-shell` is
-upstream's IPC command (`omarchy-shell <target> <method> [args]`), which third-party plugins document.
+**7. Optional: the `omarchy` and `omarchy-shell` commands.** `omarchy` is Omarchy's command center
+(`omarchy theme set "Tokyo Night"`, `omarchy plugin list`; `omarchy commands` lists what this port has).
+`omarchy-shell` is upstream's IPC command (`omarchy-shell <target> <method> [args]`), which third-party
+plugins document.
 
 ```bash
 ln -s ~/.local/share/omarchy-gentoo/port/omarchy ~/.local/bin/omarchy
@@ -192,9 +194,10 @@ Theme sync's files are in `~/.local/state/omarchy`; remove the includes you adde
 | | |
 |---|---|
 | Menu | Super+Alt+Space, or the Gentoo logo on the bar |
-| Themes | Menu → Appearance → Theme, or `port/theme-set <name>` |
+| Themes | Menu → Appearance → Theme, or `omarchy theme set <name>` (`omarchy theme list`) |
 | Wallpaper | Super+Ctrl+Space, Menu → Appearance → Wallpaper, or `port/wallpaper-set <image>` |
 | Plugins | Menu → Setup → Plugins, or `omarchy plugin ...` |
+| Commands | `omarchy commands` lists every Omarchy command this port has, e.g. `omarchy theme set "Tokyo Night"`; `omarchy <group> --help` |
 | Shell config | `port/session.json` (bar layout, dock pins, idle timeout, disabled plugins) |
 | Talk to the shell | `port/omarchy-ipc apps \| menu \| clipboard \| ping \| call <target> <method> [args]`, or `omarchy-shell <target> <method> [args]` |
 
@@ -268,7 +271,7 @@ shell to choose your own (1000 to 5999 K, lower is warmer):
 **Theme.** Pick one under Menu → Appearance → Theme: a grid of theme previews (Noir and
 Pistachio Noir get a colour swatch). To make your own, copy a folder in
 `themes/` (for example `themes/noir`), edit its `colors.toml`, and select it with
-`port/theme-set <folder-name>`.
+`omarchy theme set <folder-name>` (or `port/theme-set <folder-name>`).
 
 **Apps follow the theme** (Omarchy's theme sync). Every theme switch renders Omarchy's app
 templates ([`default/themed/`](default/themed/)) into `~/.local/state/omarchy/current/theme/`:
@@ -368,7 +371,7 @@ and Claude Code (see the disclaimer at the top).
 │   ├── launch             starts the shell (--standalone is the real desktop)
 │   ├── try-nested         runs it in a nested Hyprland window for testing
 │   ├── omarchy-ipc        talk to the running shell (apps, menu, clipboard, call …); as omarchy-shell, upstream's command
-│   ├── omarchy            `omarchy plugin …` command
+│   ├── omarchy            the `omarchy` command (upstream's, over port/bin)
 │   ├── run                runs one port/bin command with the port's environment
 │   ├── theme-set, theme-sync, wallpaper-set
 │   ├── backgrounds-convert  makes Omarchy's WebP wallpapers usable (JPEG copies in ~/.cache)

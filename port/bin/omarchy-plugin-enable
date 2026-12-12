@@ -1,4 +1,8 @@
 #!/bin/bash
+# omarchy:summary=Enable a shell plugin
+# omarchy:group=plugin
+# omarchy:args=<id> [placement]
+# omarchy:examples=omarchy plugin enable acme.weather --section right
 # Gentoo port: every enable (menu, plugin add/clone) goes through port/omarchy's refusal list.
 # A refusal from the menu has no terminal, so it is also shown as a notification.
 out=$("$OMARCHY_PATH/port/omarchy" plugin enable "$@" 2>&1)

@@ -1,4 +1,6 @@
 #!/bin/bash
+# omarchy:summary=Restart the Omarchy shell
+# omarchy:examples=omarchy restart shell
 # Gentoo port: upstream's omarchy-restart-shell restarts the shell through the session's systemd
 # environment. Here it is the documented restart: stop this checkout's shell by its exact command
 # line and start port/launch again through Hyprland, which gives it the session environment. The

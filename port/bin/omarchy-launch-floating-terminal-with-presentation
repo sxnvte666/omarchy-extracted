@@ -1,4 +1,6 @@
 #!/bin/bash
+# omarchy:summary=Launch a floating terminal with the Omarchy presentation wrapper
+# omarchy:args=<command>
 # Gentoo port of bin/omarchy-launch-floating-terminal-with-presentation: setsid replaces uwsm-app,
 # xdg-terminal-exec is the port's stand-in (default terminal, else Kitty); the gum logo is skipped.
 cmd="$*"

@@ -1,4 +1,7 @@
 #!/bin/bash
+# omarchy:summary=Paste into the active window (Ctrl+V, or Ctrl+Shift+V in terminals)
+# omarchy:hidden=true
+# Gentoo port: no wtype here; clipboard history and the emoji picker paste with Hyprland key events.
 set -euo pipefail
 
 class=$(hyprctl -j activewindow | jq -r '(.class // "") | ascii_downcase')

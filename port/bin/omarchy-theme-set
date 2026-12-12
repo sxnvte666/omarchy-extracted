@@ -1,3 +1,13 @@
 #!/bin/bash
+# omarchy:summary=Apply an Omarchy theme
+# omarchy:args=<theme-name>
+# omarchy:complete=omarchy-theme-list --folders
+# omarchy:examples=omarchy theme list | omarchy theme set "Tokyo Night"
 # Gentoo port: the theme picker's choice goes to the port's theme selection (port/theme-set).
-exec "$OMARCHY_PATH/port/theme-set" "$@"
+# As upstream: a folder of exactly the given name wins, otherwise the name omarchy-theme-list
+# shows (Tokyo Night) is turned back into its folder (tokyo-night).
+THEME_NAME=$(echo "${1:-}" | sed -E 's/<[^>]+>//g')
+if [[ ! -d $OMARCHY_PATH/themes/$THEME_NAME && ! -d $HOME/.config/omarchy/themes/$THEME_NAME ]]; then
+  THEME_NAME=$(echo "$THEME_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+fi
+exec "$OMARCHY_PATH/port/theme-set" "$THEME_NAME" "${@:2}"

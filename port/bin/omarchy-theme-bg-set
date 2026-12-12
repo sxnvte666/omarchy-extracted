@@ -1,4 +1,7 @@
 #!/bin/bash
+# omarchy:summary=Set the current background image or video
+# omarchy:args=<path-to-media>
+# omarchy:examples=omarchy theme bg set ~/Pictures/background.png
 # Gentoo port: upstream's version drives Omarchy's theme state and Hyprland reload; here the
 # picker's choice goes through port/wallpaper-set (PNG/JPEG), and a refusal is shown.
 # An Omarchy still (port/backgrounds-convert cache or the backgrounds/ submodule) also switches
