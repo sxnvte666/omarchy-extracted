@@ -87,10 +87,12 @@ Optional, per feature:
 
 ## Installation
 
-**Quick way:** `install.sh` does steps 1, 3, 6 and 7 below and prints what is left to do by
-hand (packages to emerge, atd). It is a **dry run unless you pass `--apply`**, never uses sudo, and
-refuses while another bar, notification daemon or polkit agent is running, or when your Hyprland
-config is not Lua. Read the dry run first:
+**Quick way:** `install.sh` does steps 1, 6 and 7 below, checks step 5, prepares the wallpapers
+of step 3 and sets Tokyo Night with its wallpaper if you have no theme yet. It prints what is left
+to do by hand: packages to emerge, atd (step 4), trying it nested (step 2). It is a **dry run unless
+you pass `--apply`**, and never uses sudo. A dry run lists the problems; `--apply` refuses while
+another bar, notification daemon, polkit agent or Quickshell is running, a required command is
+missing, or your Hyprland config is not Lua. Read the dry run first:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/sxnvte666/omarchy-extracted/main/install.sh | bash
@@ -98,8 +100,11 @@ curl -fsSL https://raw.githubusercontent.com/sxnvte666/omarchy-extracted/main/in
 ```
 
 Piped like this, it clones into `~/.local/share/omarchy-gentoo` (`--dir DIR` for another place), or
-updates the clone already there. From inside a clone, run `./install.sh` instead. Running it again
-changes nothing that is already in place; your `hyprland.lua` is backed up before its one line is added.
+updates the clone already there (`git pull --ff-only`; it refuses a clone with local changes). From
+inside a clone, run `./install.sh` instead. Running it again updates the clone and the wallpaper copies
+and leaves the rest alone: an existing theme, wallpaper, commands in `~/.local/bin` (even ones that are
+not the port's) and a config that already starts the shell. Your `hyprland.lua` is copied to
+`hyprland.lua.bak-omarchy-<timestamp>` before its one line is added.
 
 By hand:
 
@@ -134,8 +139,9 @@ port/theme-set tokyo-night        # any folder name under themes/
 sudo rc-update add atd default && sudo rc-service atd start
 ```
 
-**5. Stop anything that would compete** for the same roles: another notification daemon
-(mako, dunst, swaync), another polkit agent, another bar or Quickshell config.
+**5. Stop anything that would compete** for the same roles, and remove it from your autostart:
+another notification daemon (mako, dunst, swaync, fnott), another polkit agent, another bar
+(waybar, ags, hyprpanel) or Quickshell config.
 
 **6. Add the shell to your Hyprland Lua config.** Add this line at the **end** of
 `~/.config/hypr/hyprland.lua` (adjust the path to where you cloned it):
@@ -174,6 +180,13 @@ omarchy plugin enable omarchy.battery
 
 **8. Log out and back in.** The shell starts with Hyprland.
 
+## Uninstall
+
+Remove the `port/hypr/shell.lua` line from `~/.config/hypr/hyprland.lua` (or put back the
+`hyprland.lua.bak-omarchy-*` copy the installer made), then log out. Then delete the clone, the
+`~/.local/bin/omarchy` and `~/.local/bin/omarchy-shell` links, and `~/.cache/omarchy/backgrounds`.
+Theme sync's files are in `~/.local/state/omarchy`; remove the includes you added to your app configs first.
+
 ## Everyday use
 
 | | |
@@ -208,7 +221,7 @@ Choices the shell saves for you when you pick something:
 
 | File | Holds |
 |---|---|
-| `<repo>/port/theme`, `<repo>/port/background` | Links to the current theme and wallpaper (`port/theme-set`, `port/wallpaper-set`; the wallpaper link is not in Git) |
+| `<repo>/port/theme`, `<repo>/port/background` | Links to the current theme and wallpaper (`port/theme-set`, `port/wallpaper-set`; neither link is in Git) |
 | `~/.local/state/omarchy/monitors/settings` | Monitor panel resolution, scale and rotation (applied by `port/hypr/monitor-settings.lua`) |
 | `~/.local/state/omarchy/settings/weather.json` | Weather location |
 | `~/.local/state/omarchy/defaults/editor` | Default editor (Setup → Defaults) |
@@ -308,7 +321,8 @@ it unless a shell condition succeeds:
 }
 ```
 
-**Keys.** Keybindings live in your own Hyprland config (see step 6). Give each one a
+**Keys.** Keybindings live in your own Hyprland config; step 6's `port/hypr/shell.lua` adds
+Omarchy's defaults. Give each one a
 `description` and it shows up, searchable and runnable, in Menu → Learn → Keybindings.
 
 > [!TIP]
@@ -372,5 +386,5 @@ and Claude Code (see the disclaimer at the top).
 ├── backgrounds/           Omarchy's theme wallpapers (git submodule: omacom/omarchy-themes-backgrounds)
 ├── bin/                   upstream Omarchy commands, untouched and not on PATH (many are Arch-only)
 ├── default/, config/      upstream defaults; the shell reads its translations (default/i18n) and a few defaults from here
-└── applications/          upstream desktop entry used by the default-editor setting
+└── applications/          upstream desktop entries: the default editor, and the dock's Terminal and Browser
 ```
