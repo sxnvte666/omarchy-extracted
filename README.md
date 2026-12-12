@@ -176,7 +176,7 @@ omarchy plugin enable omarchy.battery
 > pacman, systemd (`systemctl`, user units), UWSM or `sudo`, or expect Omarchy's own
 > Hyprland config. The built-in plugins that this port did not adapt (dropbox, fingerprint,
 > local-models, system-update, tailscale) are refused by `omarchy plugin enable` with the
-> reason; [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md) explains how to port one. **Third-party plugins are not checked at all**:
+> reason; [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md) explains how to port one, also with an AI agent (it has a prompt to paste). **Third-party plugins are not checked at all**:
 > they run unsandboxed inside the shell, so read what a plugin runs before you add it,
 > and expect some to fail or need porting.
 
@@ -339,7 +339,7 @@ Omarchy's defaults. Give each one a
 - [`docs/README.LLM.md`](docs/README.LLM.md): the README for AI agents, with detailed notes on every ported feature and how it behaves on Gentoo
 - [`docs/PORT-STATUS.md`](docs/PORT-STATUS.md): what was tested, how, and what was not
 - [`docs/TODO.md`](docs/TODO.md): remaining work and the porting decisions
-- [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md): how to port the plugins that are still refused
+- [`docs/PORTING-PLUGINS.md`](docs/PORTING-PLUGINS.md): how to port the refused plugins and third-party ones, with a ready prompt for your AI agent
 - [`AGENTS.md`](AGENTS.md): guide for AI coding agents working on this repo
 
 ## Credits
@@ -361,7 +361,7 @@ and Claude Code (see the disclaimer at the top).
 │   ├── README.LLM.md      the README for AI agents (detailed feature notes)
 │   ├── PORT-STATUS.md     what was tested, how, and what was not
 │   ├── TODO.md            remaining work and the porting decisions
-│   └── PORTING-PLUGINS.md how to port the remaining plugins yourself
+│   └── PORTING-PLUGINS.md how to port plugins yourself (and a prompt for your AI agent)
 ├── shell/                 the Quickshell config: upstream QML with small `Gentoo port:` edits
 │   ├── shell.qml          entry point
 │   ├── Commons/, Ui/      shared colours, styles, widgets

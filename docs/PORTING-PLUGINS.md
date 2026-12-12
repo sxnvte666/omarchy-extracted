@@ -1,4 +1,4 @@
-# Porting the remaining plugins
+# Porting plugins
 
 Four of Omarchy's built-in plugins are **not ported**: `omarchy.dropbox`, `omarchy.tailscale`,
 `omarchy.fingerprint` and `omarchy.local-models` (plus `omarchy.system-update`, which is pacman
@@ -8,6 +8,10 @@ hand or with an AI coding agent (Claude Code, Codex, ...). This page is the brie
 
 The agents plugin (`omarchy.agents`) went through exactly this process; use it as the worked
 example (see "How agents was ported" below).
+
+Third-party plugins (`omarchy plugin add <git-url>`) are written for Omarchy on Arch too; see
+"Third-party plugins" for what breaks on Gentoo. Working with an AI agent? Paste the prompt under
+"Prompt for your AI agent" first.
 
 ## Rules (from AGENTS.md)
 
@@ -40,6 +44,65 @@ example (see "How agents was ported" below).
 5. **Test** nested or with a copied config, then on the live desktop only with the user.
 6. **Document**: `docs/README.LLM.md` (behaviour and differences from upstream), `docs/PORT-STATUS.md`
    (tests), `docs/TODO.md` (Decisions), `README.md` if users see it.
+
+## Prompt for your AI agent
+
+Start the agent (Claude Code, Codex, ...) in the clone's folder, so it also reads `AGENTS.md`, and give it
+this, with the first line filled in. For a third-party plugin, add `~/.config/omarchy/plugins/<id>` to the
+folders the agent may work in (Claude Code: `/add-dir`).
+
+```text
+Port the Omarchy shell plugin <omarchy.tailscale | the third-party plugin in ~/.config/omarchy/plugins/<id>>
+to this Gentoo/OpenRC port of Omarchy's shell. It runs on my live desktop.
+
+Read first: AGENTS.md, docs/PORTING-PLUGINS.md (all of it), docs/README.LLM.md, and docs/TODO.md
+("Decisions": never port what is ditched there).
+
+Rules:
+- Port, don't rewrite. Link audited upstream scripts from bin/ into port/bin/; copy one into port/bin/
+  only when it must change, with the smallest diff and a "Gentoo port:" comment saying why. Keep the
+  upstream "# omarchy:" header lines in a copy; `omarchy commands --check` must still pass.
+- Never edit or run bin/, default/ or config/ directly. Never edit an upstream Omarchy checkout.
+- Never install software (pacman, AUR, omarchy-pkg-add*, omarchy-install-*): refuse with a message
+  instead. Tell me the Gentoo package to emerge; I install it.
+- No systemd, UWSM or pacman here: OpenRC + elogind, setsid / setpriv --pdeathsig instead of
+  systemd-run and user units, loginctl, rc-service, at(1) for timers. Don't extend port/bin/systemctl.
+- Hyprland 0.57 with a Lua config and without Omarchy's own config: dispatch Lua expressions
+  (hl.dsp.*), no o.* functions, no `hyprctl dispatch workspace 1` syntax.
+- Run commands with `bash -c`, never `bash -lc`: Gentoo's login profile resets PATH and drops port/bin.
+- No extras: behave as upstream does, apart from what Gentoo forces.
+
+How to work:
+1. List every command the plugin runs (QML, scripts, Python helpers), following each omarchy-* script
+   in bin/ recursively, and sort them as docs/PORTING-PLUGINS.md "Steps" says. Show me that list, what
+   each part needs (packages, services, root, credentials, network) and your plan, then WAIT for my go.
+2. Ask before anything system-wide: /etc, PAM, sudoers, udev, services.
+3. Test with stand-ins first: port/try-nested or a copied OMARCHY_PORT_CONFIG, a scratch HOME, stub
+   notify-send and omarchy-notification-send. Never restart my shell with pkill -f; use the exact-PID
+   restart from AGENTS.md, and only after I agree. Don't commit.
+4. Report what you tested and where (scratch, nested, live) and what you did not. Update
+   docs/PORT-STATUS.md, docs/README.LLM.md, docs/TODO.md and README.md for a built-in plugin.
+```
+
+## Third-party plugins
+
+They live in `~/.config/omarchy/plugins/<id>`, outside the repo, and run unsandboxed inside the shell.
+`port/omarchy` does not check them. What usually breaks on Gentoo:
+
+- **Commands missing from `port/bin`**: the shell's PATH is `port/bin` plus yours. A plugin that calls an
+  `omarchy-*` helper the port has not linked fails; `omarchy commands` lists what is there. Link the
+  upstream helper only after reading it, as for a built-in plugin.
+- **`bash -lc`** in the plugin's QML or scripts: Gentoo's `/etc/profile` resets PATH, so port helpers
+  vanish. Change it to `bash -c` in your copy of the plugin.
+- **systemd, UWSM, pacman**: `systemctl --user`, `systemd-run`, `uwsm-app`, `pacman -Q`. Replace with
+  `setsid -f`, a plain command check or nothing, in your copy.
+- **Omarchy's Hyprland config**: `o.*` Lua functions, old `hyprctl dispatch` syntax, binds the plugin's
+  README expects. Put binds in your own Hyprland config with `hl.dsp.*`.
+- **IPC**: `omarchy-shell <target> <method>` and `omarchy shell ...` work as upstream documents.
+
+`omarchy plugin validate ~/.config/omarchy/plugins/<id>` checks the manifest. `omarchy plugin update` only
+fast-forwards (git), so your edits make it fail once the author changes the same files: send changes
+that are not Gentoo-only to the plugin's author.
 
 ## Notes per plugin (from a first audit, 2026-12-07)
 
