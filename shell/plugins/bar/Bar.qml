@@ -3488,6 +3488,10 @@ Item {
         root.clearBarDrag()
       }
 
+      // Gentoo port: a double-click on a widget stays with it; only empty bar space cycles the
+      // background, as upstream's bar README says (it fell through to CenterGestureArea).
+      onDoubleClicked: function(mouse) { mouse.accepted = true }
+
       onClicked: function(mouse) {
         if (suppressClick) {
           suppressClick = false

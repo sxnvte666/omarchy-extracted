@@ -215,3 +215,18 @@ CLAUDE.md is now public and generic (imports AGENTS.md, adds live-desktop and Cl
 - Nested Hyprland (headless output, scratch repo copy and `HOME`): three pinned apps alone show no separator;
   with two minimized unpinned apps the line sits between the groups, on a bottom and a left dock. No dock errors
   in the shell log. Not checked: hiding it during a drag, the live desktop.
+
+## Bar double-click on widgets (2026-12-13)
+
+- Bug: the bar sometimes came back opaque after a shutdown or reboot. A double-click on a bar widget (a
+  workspace button, for one) fell through to the empty-bar gesture area and ran `omarchy-bar background cycle`,
+  which saved glassy → opaque to `port/session.json`. Upstream does the same (identical `Bar.qml`; its bar
+  README says only empty space cycles); to be reported to Omarchy. Gentoo port: the widget layer in
+  `shell/plugins/bar/Bar.qml` now takes double-clicks (`onDoubleClicked`). As before, the second click of a
+  double-click on a widget does not click it again.
+- Nested Hyprland (headless output, private D-Bus, copied config without podbay and expose, scratch
+  `XDG_STATE_HOME`), clicks sent with a scratch wlr-virtual-pointer client: before the fix a double-click on
+  workspace 4 or on empty center space saved `opaque` (screenshot: bar filled); after it, a single click still
+  switches workspace, a double-click on workspace 4 or the rightmost bar widget keeps `glassy`, a double-click on
+  empty center space still cycles to `opaque`. Not checked: a bar drag after the fix, the clock and tray widgets,
+  a real shutdown, the live desktop.
